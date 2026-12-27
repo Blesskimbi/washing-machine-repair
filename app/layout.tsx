@@ -5,6 +5,10 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "HYWORK · تایمر خدمات",
   description: "زمان و هزینه‌ی کار را لحظه‌به‌لحظه محاسبه می‌کند.",
+  // Stops the browser offering to translate a Persian page. Translation
+  // rewrites text nodes underneath React, which is the usual cause of
+  // "removeChild: the node to be removed is not a child of this node".
+  other: { google: "notranslate" },
 };
 
 export const viewport: Viewport = {
