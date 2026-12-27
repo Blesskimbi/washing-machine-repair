@@ -16,7 +16,7 @@ export type Bill = {
 /** Whole toman, or cents. Every line is rounded the same way and the
  *  total is the sum of the rounded lines, so a customer reading the
  *  breakdown down the page always arrives at the number we show. */
-const round = (value: number, currency: Currency) =>
+export const round = (value: number, currency: Currency) =>
   currency === "USD" ? Math.round(value * 100) / 100 : Math.round(value);
 
 /** total = call-out + max(minimum, labour) + parts

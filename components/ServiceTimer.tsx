@@ -5,10 +5,11 @@ import { amount, buildBill, estimateTotal, minutes } from "@/lib/bill";
 import { clockParts } from "@/lib/billing";
 import { demoJob } from "@/lib/demoJob";
 import { text } from "@/lib/i18n";
-import { termsInForce, type PayMethod } from "@/lib/job";
+import { disputeIsOpen, termsInForce, type PayMethod } from "@/lib/job";
 import BreakdownSheet from "./BreakdownSheet";
 import ChargesCard from "./ChargesCard";
 import ConfirmSheet from "./ConfirmSheet";
+import DisputeSheet from "./DisputeSheet";
 import JobCard from "./JobCard";
 import OptionsBar from "./OptionsBar";
 import PaySheet from "./PaySheet";
@@ -25,7 +26,7 @@ const HOUR = 3600000;
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 
 type Ask = { kind: "finish"; at: number } | { kind: "decline" } | { kind: "newJob" };
-type SheetName = "terms" | "breakdown" | "pay";
+type SheetName = "terms" | "breakdown" | "pay" | "dispute";
 
 export default function ServiceTimer() {
   const timer = useJob();
@@ -39,6 +40,7 @@ export default function ServiceTimer() {
   const [sheet, setSheet] = useState<SheetName | null>(null);
 
   const tech = view === "tech";
+  const disputed = disputeIsOpen(job);
   const details = demoJob[lang];
   const terms = termsInForce(job);
   const bill = buildBill(terms, worked, job.parts);
@@ -217,9 +219,16 @@ export default function ServiceTimer() {
           </p>
 
           {tech && job.reported && <p className="notice">{t.reported}</p>}
-          {tech && job.questioned && <p className="notice">{t.questioned}</p>}
+          {tech && disputed && (
+            <p className="notice">
+              {t.disputeOpen} <span className="notice-quote">{job.dispute?.reason}</span>
+            </p>
+          )}
           {!tech && job.reported && <p className="notice">{t.reportedThanks}</p>}
-          {!tech && job.questioned && <p className="notice">{t.questionedThanks}</p>}
+          {!tech && disputed && <p className="notice">{t.disputeThanks}</p>}
+          {job.dispute?.resolvedAt ? (
+            <p className="notice notice-done">{t.disputeResolved}</p>
+          ) : null}
 
           {tech && running && (
             <button className="link" onClick={() => timer.bump(FIFTEEN_MINUTES)}>
@@ -257,7 +266,9 @@ export default function ServiceTimer() {
         onFinish={() => setAsk({ kind: "finish", at: Date.now() })}
         onBreakdown={() => setSheet("breakdown")}
         onReport={timer.report}
-        onQuestion={timer.question}
+        onDispute={() => setSheet("dispute")}
+        onResolveDispute={timer.resolveDispute}
+        disputed={disputed}
         onApprove={() => setSheet("pay")}
         onNewJob={() => setAsk({ kind: "newJob" })}
       />
@@ -283,6 +294,17 @@ export default function ServiceTimer() {
           job={job}
           bill={bill}
           worked={worked}
+          onClose={() => setSheet(null)}
+        />
+      )}
+
+      {sheet === "dispute" && (
+        <DisputeSheet
+          t={t}
+          onSubmit={(reason) => {
+            timer.dispute(reason);
+            setSheet(null);
+          }}
           onClose={() => setSheet(null)}
         />
       )}

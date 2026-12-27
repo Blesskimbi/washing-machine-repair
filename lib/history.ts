@@ -7,6 +7,12 @@ import { startedAt, termsInForce, workedMs } from "./job";
  *  can never move an invoice that has already been handed over. */
 export type PastInvoice = {
   id: string;
+  /** the numbers the invoice and receipt screens showed, kept so history
+   *  and the documents the customer holds always agree */
+  orderId: string;
+  invoiceNo: string;
+  receiptNo: string;
+  transactionId: string;
   /** when the customer accepted, and when they paid */
   startedAt: number;
   paidAt: number;
@@ -24,8 +30,14 @@ export type PastInvoice = {
  *  under it, can never collide with one minted from real work. */
 export const FIRST_INVOICE_NO = 1024;
 
+/** How many real invoices have been filed. The order, invoice and receipt
+ *  numbers all count from this, so they stay put across a refresh without
+ *  a counter of their own, and the seeded samples never move them. */
+export const filedCount = (history: PastInvoice[]) =>
+  history.filter((i) => !i.demo).length;
+
 export const invoiceNo = (history: PastInvoice[]) =>
-  FIRST_INVOICE_NO + history.filter((i) => !i.demo).length;
+  FIRST_INVOICE_NO + filedCount(history);
 
 /** Close a paid job into an invoice. `at` is the moment of payment. */
 export function archive(job: Job, history: PastInvoice[], at: number): PastInvoice {
@@ -34,6 +46,10 @@ export function archive(job: Job, history: PastInvoice[], at: number): PastInvoi
 
   return {
     id: `HW-${invoiceNo(history)}`,
+    orderId: job.orderId,
+    invoiceNo: job.invoiceNo,
+    receiptNo: job.receiptNo,
+    transactionId: job.transactionId,
     startedAt: startedAt(job) || terms.acceptedAt || at,
     paidAt: at,
     segments: job.segments,

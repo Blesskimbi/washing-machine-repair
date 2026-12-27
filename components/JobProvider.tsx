@@ -1,11 +1,14 @@
 "use client";
 import { createContext, useContext, useEffect, useState } from "react";
 import { seedHistory } from "@/lib/demoHistory";
-import { archive, type PastInvoice } from "@/lib/history";
+import { archive, filedCount, type PastInvoice } from "@/lib/history";
+import { invoiceNumber, orderId, receiptNumber, transactionId } from "@/lib/invoice";
 import {
   accept,
   bump,
   finish,
+  raiseDispute,
+  resolveDispute,
   freshJob,
   initialJob,
   isRunning,
@@ -19,11 +22,10 @@ import {
   type Terms,
 } from "@/lib/job";
 
-// The shape gained a history in round 3, and in round 4 the currency
-// stopped being stored on the terms and started following the language.
-// A store saved by an older build is ignored rather than merged into a
-// state that makes no sense.
-const KEY = "hwJob.v4";
+// Round 5 adds the invoice, receipt and transaction identifiers and the
+// dispute. A store saved by an older build is ignored rather than merged
+// into a state that makes no sense.
+const KEY = "hwJob.v5";
 
 type Store = { job: Job; history: PastInvoice[] };
 
@@ -42,7 +44,8 @@ export type JobApi = {
   finish: (at: number) => void;
   markPaid: (method: PayMethod) => void;
   report: () => void;
-  question: () => void;
+  dispute: (reason: string) => void;
+  resolveDispute: () => void;
   setTerms: (terms: Terms) => void;
   newJob: () => void;
   bump: (ms: number) => void;
@@ -126,10 +129,13 @@ export default function JobProvider({ children }: { children: React.ReactNode })
     worked: workedMs(job, now),
     workedAt: (at: number) => workedMs(job, at),
 
+    /** The identifiers below all count from the invoices already filed,
+     *  so they keep their value across a refresh without a counter of
+     *  their own. See lib/invoice.ts. */
     accept: () => {
       const at = Date.now();
       setNow(at);
-      setJob((j) => accept(j, at));
+      setStore((s) => ({ ...s, job: accept(s.job, at, orderId(filedCount(s.history))) }));
     },
 
     pause: () => setJob((j) => pause(j, Date.now())),
@@ -142,18 +148,26 @@ export default function JobProvider({ children }: { children: React.ReactNode })
 
     /** `at` is captured when the confirmation opens, so the amount the
      *  customer was shown is the amount that gets billed. */
-    finish: (at: number) => setJob((j) => finish(j, at)),
+    finish: (at: number) =>
+      setStore((s) => ({
+        ...s,
+        job: finish(s.job, at, invoiceNumber(at, filedCount(s.history))),
+      })),
 
     /** Paying both closes the job on screen and files it in the history. */
     markPaid: (method: PayMethod) =>
       setStore((s) => {
         const at = Date.now();
-        const paid = markPaid(s.job, method, at);
+        const paid = markPaid(s.job, method, at, {
+          receiptNo: receiptNumber(at, filedCount(s.history)),
+          transactionId: transactionId(),
+        });
         return { job: paid, history: [...s.history, archive(paid, s.history, at)] };
       }),
 
     report: () => setJob((j) => ({ ...j, reported: true })),
-    question: () => setJob((j) => ({ ...j, questioned: true })),
+    dispute: (reason: string) => setJob((j) => raiseDispute(j, reason, Date.now())),
+    resolveDispute: () => setJob((j) => resolveDispute(j, Date.now())),
 
     setTerms: (terms: Terms) => setJob((j) => ({ ...j, terms })),
     newJob: () => setJob(freshJob),

@@ -3,7 +3,8 @@ import { parseRate } from "./billing";
 
 export type Phase = "agree" | "work" | "review" | "paid";
 export type Currency = "IRR" | "USD";
-export type PayMethod = "cash" | "card";
+/** No gateway exists. "online" is a demo settlement, like the other two. */
+export type PayMethod = "cash" | "card" | "online";
 
 /** One stretch of work. endedAt 0 means it is still open.
  *  reason is filled in from step 2 (pause reasons). */
@@ -41,6 +42,11 @@ export type Agreement = {
   acceptedAt: number;
 };
 
+/** A customer's objection to the recorded time or the charges. It blocks
+ *  payment until the technician marks it resolved. resolvedAt 0 means it
+ *  is still open. */
+export type Dispute = { reason: string; at: number; resolvedAt: number };
+
 export type Job = {
   lang: Lang;
   phase: Phase;
@@ -50,9 +56,15 @@ export type Job = {
   parts: Part[];
   finishedAt: number;
   reported: boolean;
-  questioned: boolean;
+  dispute: Dispute | null;
   method: PayMethod | null;
   paidAt: number;
+  /** Minted once, by the action named, and never recomputed: these have
+   *  to read the same after a refresh. Empty until that point. */
+  orderId: string;
+  invoiceNo: string;
+  receiptNo: string;
+  transactionId: string;
 };
 
 export const initialJob: Job = {
@@ -69,9 +81,13 @@ export const initialJob: Job = {
   parts: [],
   finishedAt: 0,
   reported: false,
-  questioned: false,
+  dispute: null,
   method: null,
   paidAt: 0,
+  orderId: "",
+  invoiceNo: "",
+  receiptNo: "",
+  transactionId: "",
 };
 
 /** Worked time, summed from the timeline. Paused gaps are simply not in it. */
@@ -118,11 +134,14 @@ export const freshJob = (from: Job): Job => ({
   terms: from.terms,
 });
 
-export const accept = (job: Job, at: number): Job => ({
+/** The order exists from the moment the customer accepts, so its id is
+ *  minted here and carried by every screen afterwards. */
+export const accept = (job: Job, at: number, orderId: string): Job => ({
   ...job,
   phase: "work",
   agreement: { ...termsInForce(job), acceptedAt: at },
   segments: [{ startedAt: at, endedAt: 0 }],
+  orderId,
 });
 
 export const pause = (job: Job, at: number): Job => ({
@@ -133,18 +152,41 @@ export const pause = (job: Job, at: number): Job => ({
 export const resume = (job: Job, at: number): Job =>
   isRunning(job) ? job : { ...job, segments: [...job.segments, { startedAt: at, endedAt: 0 }] };
 
-export const finish = (job: Job, at: number): Job => ({
+/** Finishing the work is what raises the invoice, so the invoice number
+ *  is minted here rather than at payment. */
+export const finish = (job: Job, at: number, invoiceNo: string): Job => ({
   ...pause(job, at),
   phase: "review",
   finishedAt: at,
+  invoiceNo,
 });
 
-export const markPaid = (job: Job, method: PayMethod, at: number): Job => ({
+/** An open dispute blocks this; see disputeIsOpen. */
+export const markPaid = (
+  job: Job,
+  method: PayMethod,
+  at: number,
+  receipt: { receiptNo: string; transactionId: string }
+): Job => ({
   ...job,
   phase: "paid",
   method,
   paidAt: at,
+  receiptNo: receipt.receiptNo,
+  transactionId: receipt.transactionId,
 });
+
+/** True while the customer's objection is still standing. Payment is held
+ *  until the technician resolves it. */
+export const disputeIsOpen = (job: Job) => !!job.dispute && !job.dispute.resolvedAt;
+
+export const raiseDispute = (job: Job, reason: string, at: number): Job => ({
+  ...job,
+  dispute: { reason: reason.trim(), at, resolvedAt: 0 },
+});
+
+export const resolveDispute = (job: Job, at: number): Job =>
+  job.dispute ? { ...job, dispute: { ...job.dispute, resolvedAt: at } } : job;
 
 /** Demo helper: slide the whole job back, so worked time grows by exactly
  *  `ms` and the timeline keeps its order and its gaps. */

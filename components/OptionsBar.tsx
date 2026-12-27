@@ -19,7 +19,10 @@ type Props = {
   onFinish: () => void;
   onBreakdown: () => void;
   onReport: () => void;
-  onQuestion: () => void;
+  onDispute: () => void;
+  onResolveDispute: () => void;
+  /** true while the customer's objection is still open */
+  disputed: boolean;
   onApprove: () => void;
   onNewJob: () => void;
 };
@@ -42,7 +45,9 @@ export default function OptionsBar({
   onFinish,
   onBreakdown,
   onReport,
-  onQuestion,
+  onDispute,
+  onResolveDispute,
+  disputed,
   onApprove,
   onNewJob,
 }: Props) {
@@ -118,16 +123,27 @@ export default function OptionsBar({
                 <Receipt />
                 {t.breakdown}
               </button>
-              <button className="primary" onClick={onHandOver}>
-                {t.handOver}
-              </button>
+              {disputed ? (
+                <button className="primary" onClick={onResolveDispute}>
+                  {t.disputeResolve}
+                </button>
+              ) : (
+                <button className="primary" onClick={onHandOver}>
+                  {t.handOver}
+                </button>
+              )}
             </>
           ) : (
             <>
-              <button className="ghost" onClick={onQuestion}>
-                {t.question}
+              <button className="ghost" disabled={disputed} onClick={onDispute}>
+                {t.dispute}
               </button>
-              <button className="primary" onClick={onApprove}>
+              <button
+                className="primary"
+                disabled={disputed}
+                onClick={onApprove}
+                title={disputed ? t.disputeBlocks : undefined}
+              >
                 {t.approve}
               </button>
             </>

@@ -74,8 +74,17 @@ export const text = {
     // flags raised by the customer
     reported: "مشتری مشکلی را گزارش کرده است.",
     reportedThanks: "گزارش شما ثبت شد.",
-    questioned: "مشتری درباره‌ی مبلغ سؤال دارد.",
-    questionedThanks: "سؤال شما ثبت شد؛ تعمیرکار آن را با شما مرور می‌کند.",
+    disputeOpen: "مشتری به زمان یا مبلغ اعتراض کرده است.",
+    disputeThanks: "اعتراض شما ثبت شد. تا بررسی تعمیرکار، پرداخت انجام نمی‌شود.",
+    disputeReasonLabel: "دلیل اعتراض",
+    disputeTitle: "اعتراض به صورت‌حساب",
+    disputeBody: "اگر زمان ثبت‌شده یا مبلغی درست نیست، کوتاه بنویسید چه چیزی را باید بررسی کرد.",
+    disputePlaceholder: "مثلاً: زمان توقف حساب شده است",
+    disputeSend: "ثبت اعتراض",
+    dispute: "اعتراض دارم",
+    disputeResolve: "بررسی شد",
+    disputeResolved: "اعتراض بررسی و بسته شد.",
+    disputeBlocks: "تا بسته‌شدن اعتراض، پرداخت ممکن نیست.",
 
     // timeline
     timeline: "زمان‌بندی کار",
@@ -90,6 +99,7 @@ export const text = {
     payWith: "پرداخت با چه روشی انجام شد؟",
     cash: "نقدی",
     card: "کارت به کارت",
+    online: "آنلاین (نمایشی)",
     paidWith: "روش پرداخت",
     paidAtLabel: "زمان پرداخت",
 
@@ -221,8 +231,17 @@ export const text = {
     // flags raised by the customer
     reported: "The customer reported a problem.",
     reportedThanks: "Your report has been noted.",
-    questioned: "The customer has a question about the total.",
-    questionedThanks: "Noted. The technician will go through it with you.",
+    disputeOpen: "The customer has disputed the time or the charges.",
+    disputeThanks: "Your dispute is recorded. Payment is on hold until the technician looks at it.",
+    disputeReasonLabel: "Reason",
+    disputeTitle: "Dispute this invoice",
+    disputeBody: "If the recorded time or a charge is wrong, say briefly what should be checked.",
+    disputePlaceholder: "e.g. paused time looks charged",
+    disputeSend: "Submit dispute",
+    dispute: "Dispute",
+    disputeResolve: "Mark resolved",
+    disputeResolved: "The dispute was reviewed and closed.",
+    disputeBlocks: "Payment is held until the dispute is closed.",
 
     // timeline
     timeline: "Timeline",
@@ -237,6 +256,7 @@ export const text = {
     payWith: "How was this paid?",
     cash: "Cash",
     card: "Card transfer",
+    online: "Online (demo)",
     paidWith: "Paid by",
     paidAtLabel: "Paid at",
 
