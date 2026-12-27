@@ -14,28 +14,28 @@
   color-scheme: light;
 
   --color-bg-primary: #fff;
-  --color-bg-secondary: #f3f5f7;
-  --color-bg-surface: #efefef;
+  --color-bg-secondary: #f4f6f9;
+  --color-bg-surface: #e9edf2;
   --color-bg-card: #fff;
-  --color-bg-hover: #dbdbdb;
+  --color-bg-hover: #dde3ea;
 
-  --color-border-color: #dbdbdb;
-  --color-border-light: #efefef;
+  --color-border-color: #d7dde5;
+  --color-border-light: #e9edf2;
 
-  --color-text-primary: #000;
-  --color-text-secondary: #737373;
-  --color-text-dim: #8e8e8e;
-  --color-text-muted: #c7c7c7;
+  --color-text-primary: #0d1218;
+  --color-text-secondary: #5f6b7a;
+  --color-text-dim: #8c97a5;
+  --color-text-muted: #c2cad4;
 
-  --color-accent-color: #0b0b0c;
-  --color-accent-hover: #26262b;
+  --color-accent-color: #0d1218;
+  --color-accent-hover: #26303c;
 
   /* text and hairlines drawn on top of the accent colour */
   --color-on-accent: #fff;
   --color-on-accent-dim: #ffffffb8;
   --color-on-accent-line: #ffffff29;
 
-  --color-shadow: #00000014;
+  --color-shadow: #0d121814;
 
   --color-green-100: #dcfce7;
   --color-green-500: #00c758;
@@ -45,22 +45,17 @@
   --color-amber-500: #e08c00;
   --color-amber-800: #8a4b00;
 
-  /* whose screen this is: green for the technician, blue for the
-     customer. Kept apart from the ring's green/amber, which mean
-     running and paused. */
-  --color-blue-100: #dbeafe;
-  --color-blue-500: #2563eb;
-  --color-blue-800: #1e3a8a;
-
   --color-ig-scrim: #0c1014b3;
 
-  /* translucent surface for the floating bar, and the hairline of
-     light along the top edge of a raised surface */
+  /* translucent surface for the floating bar and the mini timer, and the
+     hairline of light along the top edge of a raised surface */
   --color-glass: #ffffffd6;
   --color-edge: #ffffff00;
 
-  /* strength of the glow behind the timer disc */
-  --glow-on: 0.22;
+  /* the timer disc: its face, the soft ring around it, and the halo */
+  --dial-face: #fff;
+  --dial-ring: #00000014;
+  --dial-halo: #0d121810;
 
   --radius-lg: 0.5rem;
   --radius-2xl: 1rem;
@@ -69,27 +64,31 @@
 
   --sans-stack: Vazirmatn, "yekanBakh", "Geist", system-ui, -apple-system, sans-serif;
 
-  /* dark values */
-  --d-bg-primary: #0b0b0c;
-  --d-bg-secondary: #0b0b0c;
-  --d-bg-surface: #1d1d20;
-  --d-bg-card: #151517;
-  --d-bg-hover: #2a2a2f;
+  /* how far the mini timer sits above the bottom edge. Raise this in one
+     place if a nav bar or chat launcher ever shares that corner. */
+  --mini-offset: 20px;
 
-  --d-border-color: #2c2c31;
-  --d-border-light: #212124;
+  /* dark values - a very dark navy-black, per the design */
+  --d-bg-primary: #0a0e14;
+  --d-bg-secondary: #0a0e14;
+  --d-bg-surface: #161d27;
+  --d-bg-card: #111822;
+  --d-bg-hover: #1f2834;
 
-  --d-text-primary: #f4f4f5;
-  --d-text-secondary: #9a9aa2;
-  --d-text-dim: #74747c;
-  --d-text-muted: #3a3a40;
+  --d-border-color: #242f3c;
+  --d-border-light: #1a2230;
 
-  --d-accent-color: #f4f4f5;
-  --d-accent-hover: #d7d7db;
+  --d-text-primary: #f1f4f8;
+  --d-text-secondary: #94a0b0;
+  --d-text-dim: #6c7889;
+  --d-text-muted: #39434f;
 
-  --d-on-accent: #0b0b0c;
-  --d-on-accent-dim: #0b0b0cb8;
-  --d-on-accent-line: #0b0b0c29;
+  --d-accent-color: #f1f4f8;
+  --d-accent-hover: #d5dbe4;
+
+  --d-on-accent: #0a0e14;
+  --d-on-accent-dim: #0a0e14b8;
+  --d-on-accent-line: #0a0e1429;
 
   --d-shadow: #00000066;
 
@@ -101,16 +100,14 @@
   --d-amber-500: #ffb02e;
   --d-amber-800: #ffd68a;
 
-  --d-blue-100: #10213f;
-  --d-blue-500: #5b9bff;
-  --d-blue-800: #c3dbff;
-
   --d-ig-scrim: #000000cc;
 
-  --d-glass: #16161ad9;
+  --d-glass: #151c26d9;
   --d-edge: #ffffff0f;
 
-  --d-glow-on: 0.5;
+  --d-dial-face: #161d28;
+  --d-dial-ring: #ffffff12;
+  --d-dial-halo: #ffffff0a;
 }
 
 /* dark, following the system, unless light was chosen here */
@@ -141,13 +138,12 @@
     --color-amber-100: var(--d-amber-100);
     --color-amber-500: var(--d-amber-500);
     --color-amber-800: var(--d-amber-800);
-    --color-blue-100: var(--d-blue-100);
-    --color-blue-500: var(--d-blue-500);
-    --color-blue-800: var(--d-blue-800);
     --color-ig-scrim: var(--d-ig-scrim);
     --color-glass: var(--d-glass);
     --color-edge: var(--d-edge);
-    --glow-on: var(--d-glow-on);
+    --dial-face: var(--d-dial-face);
+    --dial-ring: var(--d-dial-ring);
+    --dial-halo: var(--d-dial-halo);
   }
 }
 
@@ -178,16 +174,18 @@
   --color-amber-100: var(--d-amber-100);
   --color-amber-500: var(--d-amber-500);
   --color-amber-800: var(--d-amber-800);
-  --color-blue-100: var(--d-blue-100);
-  --color-blue-500: var(--d-blue-500);
-  --color-blue-800: var(--d-blue-800);
   --color-ig-scrim: var(--d-ig-scrim);
   --color-glass: var(--d-glass);
   --color-edge: var(--d-edge);
-  --glow-on: var(--d-glow-on);
+  --dial-face: var(--d-dial-face);
+  --dial-ring: var(--d-dial-ring);
+  --dial-halo: var(--d-dial-halo);
 }
 
-/* base */
+/* ---------------------------------------------------------------
+   Base. The timer fills the viewport: no body padding and no
+   max-width column - that layout was rejected.
+   --------------------------------------------------------------- */
 * { box-sizing: border-box; margin: 0; }
 
 html { -webkit-text-size-adjust: 100%; }
@@ -198,23 +196,15 @@ body {
   font-family: var(--sans-stack);
   font-size: 14px;
   line-height: 1.6;
-  padding: 16px;
+  min-height: 100dvh;
 }
 
 ::selection { background: var(--color-accent-color); color: var(--color-on-accent); }
-
-main {
-  max-width: 440px;
-  margin: 0 auto;
-  display: grid;
-  gap: 12px;
-}
 
 [hidden] { display: none !important; }
 
 /* type */
 .label { font-size: 13px; color: var(--color-text-secondary); }
-.center { text-align: center; }
 .num { font-variant-numeric: tabular-nums; }
 
 /* the small line that sits above a number and says what it is */
@@ -235,107 +225,226 @@ main {
   white-space: nowrap;
 }
 
-/* top bar */
-.topbar {
+/* ---------------------------------------------------------------
+   Screen 1: the timer
+   --------------------------------------------------------------- */
+.screen {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  /* room for the floating bar */
+  padding-bottom: calc(110px + env(safe-area-inset-bottom));
+}
+
+.screen-top {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 2px 4px 6px;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 18px 0;
 }
 
-.wordmark { font-size: 20px; font-weight: 700; letter-spacing: 0.04em; }
-
-.topbar-tools { display: flex; align-items: center; gap: 8px; }
-
-/* cards */
-.card {
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-card);
-  padding: 16px 18px;
-  box-shadow: 0 1px 2px var(--color-shadow), inset 0 1px 0 var(--color-edge);
+.screen-main {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(26px, 5vh, 54px);
+  padding: 20px 18px;
 }
 
-.row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-/* status badge */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-  padding: 5px 12px;
+/* quiet toggles - present, but never competing with the dial */
+.quiet {
+  min-height: 0;
+  padding: 6px 12px;
   border-radius: 999px;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--color-text-dim);
   font-size: 12px;
   font-weight: 600;
-  line-height: 1.4;
+}
+
+.quiet:hover:not(:disabled) {
   background: var(--color-bg-surface);
   color: var(--color-text-secondary);
 }
 
-.badge::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: currentColor;
-  opacity: 0.5;
-}
-
-.badge-run { background: var(--color-green-100); color: var(--color-green-800); }
-
-.badge-run::before {
-  background: var(--color-green-500);
-  opacity: 1;
-  animation: pulse 1.6s ease-in-out infinite;
-}
-
-.badge-paused { background: var(--color-amber-100); color: var(--color-amber-800); }
-.badge-paused::before { background: var(--color-amber-500); opacity: 1; }
-
-.badge-done { background: var(--color-accent-color); color: var(--color-on-accent); }
-.badge-done::before { opacity: 1; }
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50%      { opacity: 0.35; transform: scale(0.8); }
-}
-
-/* job header */
-.job { display: flex; align-items: center; gap: 12px; min-width: 0; }
-
-.job-icon {
-  flex: none;
-  width: 42px;
-  height: 42px;
+.quiet-icon {
+  width: 32px;
+  height: 32px;
+  padding: 0;
   display: grid;
   place-items: center;
-  border-radius: 14px;
+}
+
+/* the dial */
+.dial {
+  position: relative;
+  width: clamp(220px, 26vw, 340px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 0 10%;
+  background: var(--dial-face);
+  box-shadow:
+    0 0 0 1px var(--dial-ring),
+    0 0 0 14px var(--dial-halo),
+    0 24px 60px -30px var(--color-shadow);
+}
+
+/* the soft outer ring */
+.dial::before {
+  content: "";
+  position: absolute;
+  inset: -34px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--dial-halo) 55%, transparent 72%);
+  pointer-events: none;
+}
+
+.dial-label {
+  font-size: clamp(9px, 0.75vw, 11px);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--color-text-dim);
+  line-height: 1.4;
+}
+
+.dial-time {
+  font-size: clamp(22px, 2.5vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  margin-top: 2px;
+}
+
+.dial-divider {
+  width: 54%;
+  height: 1px;
+  background: var(--color-border-color);
+  margin: clamp(10px, 1.6vh, 18px) 0;
+  opacity: 0.8;
+}
+
+.dial-cost {
+  font-size: clamp(14px, 1.3vw, 18px);
+  font-weight: 700;
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+/* two plain stats, no boxes */
+.stats {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  width: min(520px, 86vw);
+}
+
+.stat { text-align: center; }
+
+.stat-value {
+  font-size: clamp(14px, 1.2vw, 17px);
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+button.stat-button {
+  min-height: 0;
+  padding: 2px 10px;
+  margin: -2px -10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  text-align: center;
+  color: inherit;
+}
+
+button.stat-button:hover:not(:disabled) { background: var(--color-bg-surface); }
+button.stat-button:disabled { opacity: 1; cursor: default; }
+
+/* ---------------------------------------------------------------
+   The floating action bar. direction: ltr holds the History →
+   Restart → End → Pause order in both reading directions, which is
+   what the design shows.
+   --------------------------------------------------------------- */
+.bar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  z-index: 60;
+  direction: ltr;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--color-glass);
+  border: 1px solid var(--color-border-color);
+  box-shadow: 0 10px 30px -12px var(--color-shadow), inset 0 1px 0 var(--color-edge);
+  backdrop-filter: blur(14px);
+  max-width: calc(100vw - 24px);
+}
+
+.bar button {
+  min-height: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bar button:hover:not(:disabled) {
   background: var(--color-bg-surface);
   color: var(--color-text-primary);
 }
 
-.job-title { font-weight: 700; font-size: 15px; line-height: 1.35; }
-
-.job .job-title,
-.job .label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* the Pause/Resume item sits in a darker inner pill */
+.bar button.bar-primary {
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  box-shadow: inset 0 0 0 1px var(--color-border-light);
 }
 
-/* label + control stacked, used inside sheets */
+.bar button.bar-primary:hover:not(:disabled) { background: var(--color-bg-hover); }
+
+.bar svg { flex: none; }
+
+@media (max-width: 480px) {
+  .bar {
+    left: 12px;
+    right: 12px;
+    transform: none;
+    justify-content: space-between;
+    max-width: none;
+  }
+  .bar button { padding: 9px 10px; font-size: 12px; gap: 5px; }
+}
+
+@media (max-width: 360px) {
+  .bar button span { display: none; }
+  .bar button.bar-primary span { display: inline; }
+}
+
+/* ---------------------------------------------------------------
+   Forms and buttons, shared with the sheets
+   --------------------------------------------------------------- */
 .stack { display: grid; gap: 6px; }
 
-/* definition rows: a label on one side, a value on the other */
 .rows { display: grid; gap: 10px; margin: 14px 0; font-size: 14px; }
-.rows-tight { gap: 8px; margin: 12px 0 0; }
 
 .rows-line {
   display: flex;
@@ -347,7 +456,6 @@ main {
 .rows-line dt { color: var(--color-text-secondary); min-width: 0; }
 .rows-line dd { flex: none; font-weight: 600; text-align: end; }
 
-/* rate input */
 .field {
   display: flex;
   align-items: center;
@@ -380,335 +488,6 @@ main {
 
 .field .unit { flex: none; font-size: 13px; color: var(--color-text-secondary); }
 
-/* ---------------------------------------------------------------
-   Circular timer
-   --------------------------------------------------------------- */
-.stage {
-  min-height: calc(100dvh - 32px);
-  grid-template-rows: auto auto 1fr auto;
-  padding-bottom: calc(100px + env(safe-area-inset-bottom));
-}
-
-/* ---------------------------------------------------------------
-   Whose screen is this. A rail across the top and the live segment
-   of the switch carry the colour, so it reads from across a room
-   without anyone having to find the label.
-   --------------------------------------------------------------- */
-.view-tech {
-  --view: var(--color-green-500);
-  --view-soft: var(--color-green-100);
-  --view-ink: var(--color-green-800);
-}
-
-.view-customer {
-  --view: var(--color-blue-500);
-  --view-soft: var(--color-blue-100);
-  --view-ink: var(--color-blue-800);
-}
-
-.stage::before {
-  content: "";
-  position: fixed;
-  inset-inline: 0;
-  top: 0;
-  z-index: 60;
-  height: 4px;
-  background: var(--view);
-  transition: background-color 0.35s ease;
-}
-
-.head { display: grid; gap: 10px; }
-
-.body { display: grid; align-content: center; gap: 14px; }
-
-/* step indicator: توافق · کار · بررسی · پرداخت */
-.steps {
-  display: flex;
-  justify-content: space-between;
-  gap: 6px;
-  margin: 0;
-  padding: 0 4px;
-  list-style: none;
-}
-
-.step {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: var(--color-text-muted);
-  transition: color 0.3s ease;
-}
-
-.step-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: currentColor;
-  transition: transform 0.3s ease;
-}
-
-.step-done { color: var(--color-text-dim); }
-
-.step-now { color: var(--color-text-primary); }
-.step-now .step-dot { transform: scale(1.5); }
-
-/* technician / customer */
-.viewswitch {
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  background: var(--color-bg-surface);
-  border-radius: 999px;
-}
-
-.viewswitch button {
-  flex: 1;
-  min-height: 38px;
-  padding: 8px 12px;
-  border-radius: 999px;
-  background: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-}
-
-.viewswitch button:hover:not(:disabled) { background: var(--color-bg-hover); }
-
-.viewswitch button.on {
-  background: var(--view-soft);
-  color: var(--view-ink);
-  box-shadow: 0 1px 3px var(--color-shadow), inset 0 1px 0 var(--color-edge);
-}
-
-.viewswitch button.on::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  margin-inline-end: 7px;
-  border-radius: 999px;
-  background: var(--view);
-}
-
-.viewnote {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--view-ink);
-  text-align: center;
-}
-
-/* the sentence under the ring */
-.lead {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.65;
-  letter-spacing: -0.005em;
-  text-align: center;
-  text-wrap: balance;
-  max-width: 300px;
-  padding: 0 8px;
-}
-
-.notice {
-  font-size: 13px;
-  line-height: 1.5;
-  text-align: center;
-  max-width: 320px;
-  padding: 8px 14px;
-  border-radius: 14px;
-  background: var(--color-amber-100);
-  color: var(--color-amber-800);
-}
-
-.dial-wrap {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 18px;
-  padding: 6px 0;
-}
-
-.dial {
-  --ring: var(--color-text-muted);
-  --glow: 0;
-  position: relative;
-  width: clamp(232px, 72vw, 320px);
-  aspect-ratio: 1;
-}
-
-.is-run .dial { --ring: var(--color-green-500); --glow: var(--glow-on); }
-.is-paused .dial { --ring: var(--color-amber-500); --glow: var(--glow-on); }
-.is-done .dial { --ring: var(--color-text-secondary); --glow: 0; }
-
-.glow {
-  position: absolute;
-  inset: 8%;
-  border-radius: 50%;
-  background: var(--ring);
-  opacity: var(--glow);
-  filter: blur(26px);
-  transition: opacity 0.45s ease, background-color 0.45s ease;
-}
-
-/* a slow breath while the clock is running; still when it is not */
-.is-run .glow { animation: breathe 4.5s ease-in-out infinite; }
-
-@keyframes breathe {
-  0%, 100% { opacity: var(--glow); transform: scale(1); }
-  50% { opacity: calc(var(--glow) * 0.6); transform: scale(0.96); }
-}
-
-.ring {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.ring .seg {
-  stroke: var(--ring);
-  stroke-width: 3.2;
-  stroke-linecap: round;
-  transition: opacity 0.35s linear, stroke 0.45s ease;
-}
-
-.ring .seg-off { stroke: var(--color-text-muted); }
-
-.ring .dot { fill: var(--ring); transition: fill 0.45s ease; }
-
-.face {
-  position: absolute;
-  inset: 14%;
-  border-radius: 50%;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 2px;
-  padding: 10px;
-  text-align: center;
-  background: linear-gradient(180deg, var(--color-bg-card), var(--color-bg-surface));
-  border: 1px solid var(--color-border-light);
-  box-shadow:
-    0 20px 40px -14px var(--color-shadow),
-    0 2px 6px var(--color-shadow),
-    inset 0 1px 0 var(--color-edge);
-}
-
-.face .clock {
-  font-size: clamp(27px, 8.5vw, 37px);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  direction: ltr;
-  unicode-bidi: isolate;
-}
-
-.face .clock .off { color: var(--color-text-muted); }
-
-.face-cost { font-size: 17px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
-
-/* the money, when money is the point of the screen */
-.face-total {
-  font-size: clamp(21px, 6.8vw, 30px);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  max-width: 100%;
-}
-
-.face-hours {
-  margin-top: 4px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--color-bg-surface);
-  color: var(--color-text-secondary);
-  font-size: 11px;
-  font-weight: 600;
-}
-
-/* floating options bar */
-.bar {
-  position: fixed;
-  inset-inline: 0;
-  bottom: 0;
-  z-index: 50;
-  display: flex;
-  justify-content: center;
-  padding: 0 12px calc(12px + env(safe-area-inset-bottom));
-  pointer-events: none;
-}
-
-.bar-inner {
-  pointer-events: auto;
-  width: 100%;
-  max-width: 440px;
-  display: flex;
-  gap: 6px;
-  padding: 7px;
-  background: var(--color-glass);
-  backdrop-filter: blur(20px) saturate(1.5);
-  -webkit-backdrop-filter: blur(20px) saturate(1.5);
-  border: 1px solid var(--color-border-light);
-  border-radius: 26px;
-  box-shadow:
-    0 16px 40px -12px var(--color-shadow),
-    0 2px 8px var(--color-shadow),
-    inset 0 1px 0 var(--color-edge);
-}
-
-/* one filled button carries the screen; the rest stay quiet */
-.bar button {
-  flex: 1;
-  min-height: 52px;
-  padding: 10px 12px;
-  border-radius: var(--radius-control);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  white-space: nowrap;
-  background: none;
-  border-color: transparent;
-  font-weight: 600;
-  color: var(--color-text-primary);
-}
-
-.bar button:hover:not(:disabled) { background: var(--color-bg-surface); }
-
-.bar button.primary {
-  flex: 1.6;
-  font-weight: 700;
-  background: var(--color-accent-color);
-  color: var(--color-on-accent);
-  box-shadow: 0 8px 18px -8px var(--color-shadow);
-}
-
-@media (max-width: 379px) {
-  .bar button { padding: 10px 8px; font-size: 13px; }
-}
-
-/* total, on an accent panel */
-.receipt-total {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  background: var(--color-accent-color);
-  color: var(--color-on-accent);
-  border-radius: 16px;
-  padding: 14px 16px;
-}
-
-.receipt-total .label { color: var(--color-on-accent-dim); }
-.receipt-total strong { font-size: 24px; font-weight: 700; }
-
-/* buttons */
 button {
   font: inherit;
   font-weight: 700;
@@ -742,51 +521,21 @@ button.ghost {
 }
 button.ghost:hover:not(:disabled) { background: var(--color-bg-surface); }
 
-button.pill {
-  min-height: 0;
-  padding: 7px 14px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-  border-color: var(--color-border-color);
-  background: var(--color-bg-card);
-}
+button:disabled { opacity: 0.4; cursor: not-allowed; }
 
-button.icon-pill {
-  min-height: 0;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  border-color: var(--color-border-color);
-  background: var(--color-bg-card);
-  color: var(--color-text-primary);
-}
-
-button.link {
-  min-height: 0;
-  padding: 4px 0;
-  background: none;
-  border: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-}
-button.link:hover:not(:disabled) { background: none; color: var(--color-text-primary); }
-
-button:disabled { opacity: 0.5; cursor: not-allowed; }
-
-button:focus-visible, .field:has(input:focus-visible) {
+button:focus-visible,
+a:focus-visible,
+.field:has(input:focus-visible) {
   outline: 3px solid var(--color-text-secondary);
   outline-offset: 2px;
 }
 
 .actions { display: grid; gap: 10px; }
-.actions .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.actions.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-/* sheets */
+/* ---------------------------------------------------------------
+   Sheets
+   --------------------------------------------------------------- */
 .scrim {
   position: fixed;
   inset: 0;
@@ -830,18 +579,6 @@ button:focus-visible, .field:has(input:focus-visible) {
 
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { transform: translateY(16px); opacity: 0; } }
-
-/* footnote */
-.note {
-  font-size: 11px;
-  line-height: 1.6;
-  color: var(--color-text-dim);
-  text-align: center;
-  text-wrap: pretty;
-  padding: 0 12px;
-}
-
-.note-start { text-align: start; padding: 10px 0 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before { animation: none !important; transition: none !important; }

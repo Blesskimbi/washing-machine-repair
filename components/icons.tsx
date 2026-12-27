@@ -1,95 +1,89 @@
-// Small inline icons. The project has no icon package, so these are
-// hand-drawn on a 24x24 grid and inherit the button's colour.
 type Props = { size?: number };
 
-const base = (size: number) => ({
-  width: size,
-  height: size,
-  viewBox: "0 0 24 24",
+const stroke = {
   fill: "none",
   stroke: "currentColor",
   strokeWidth: 1.8,
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
-  "aria-hidden": true,
+};
+
+const box = (size: number) => ({
+  width: size,
+  height: size,
+  viewBox: "0 0 24 24",
+  "aria-hidden": true as const,
 });
 
-export function WashingMachine({ size = 22 }: Props) {
+/** A clock with an arrow curling back: the timer's history. */
+export function History({ size = 17 }: Props) {
   return (
-    <svg {...base(size)}>
-      <rect x="4" y="2.5" width="16" height="19" rx="3.5" />
-      <path d="M4 7.5h16" />
-      <circle cx="12" cy="14.5" r="4.2" />
-      <circle cx="7" cy="5" r="0.6" fill="currentColor" />
+    <svg {...box(size)} {...stroke}>
+      <path d="M3.5 9A9 9 0 1 1 3 12" />
+      <path d="M3 4.5V9h4.5" />
+      <path d="M12 7.5V12l3 1.8" />
     </svg>
   );
 }
 
-export function Play({ size = 18 }: Props) {
+/** Two arrows round a circle: discard and start again. */
+export function Restart({ size = 17 }: Props) {
   return (
-    <svg {...base(size)}>
-      <path d="M7 4.8 19 12 7 19.2z" fill="currentColor" stroke="none" />
+    <svg {...box(size)} {...stroke}>
+      <path d="M20 11.5a8 8 0 0 0-13.7-5.3L3 9.2" />
+      <path d="M3 4.6v4.6h4.6" />
+      <path d="M4 12.5a8 8 0 0 0 13.7 5.3L21 14.8" />
+      <path d="M21 19.4v-4.6h-4.6" />
     </svg>
   );
 }
 
-export function Pause({ size = 18 }: Props) {
+/** A plain square: stop completely. */
+export function Stop({ size = 17 }: Props) {
   return (
-    <svg {...base(size)}>
-      <rect x="6.5" y="5" width="3.6" height="14" rx="1.4" fill="currentColor" stroke="none" />
-      <rect x="13.9" y="5" width="3.6" height="14" rx="1.4" fill="currentColor" stroke="none" />
+    <svg {...box(size)} {...stroke}>
+      <rect x="6.5" y="6.5" width="11" height="11" rx="2.2" />
     </svg>
   );
 }
 
-export function Stop({ size = 18 }: Props) {
+export function Pause({ size = 17 }: Props) {
   return (
-    <svg {...base(size)}>
-      <rect x="5.5" y="5.5" width="13" height="13" rx="3" fill="currentColor" stroke="none" />
+    <svg {...box(size)} {...stroke}>
+      <path d="M9.5 5.5v13M14.5 5.5v13" />
     </svg>
   );
 }
 
-export function Undo({ size = 18 }: Props) {
+export function Play({ size = 17 }: Props) {
   return (
-    <svg {...base(size)}>
-      <path d="M3.5 5.5v5h5" />
-      <path d="M4.2 10.5a8 8 0 1 1 .6 6.3" />
+    <svg {...box(size)} {...stroke}>
+      <path d="M8.5 5.8 18 12l-9.5 6.2V5.8Z" />
     </svg>
   );
 }
 
-export function Receipt({ size = 18 }: Props) {
+export function Close({ size = 18 }: Props) {
   return (
-    <svg {...base(size)}>
-      <path d="M5.5 2.8h13v18.4l-2.6-1.6-2.6 1.6-2.6-1.6-2.6 1.6z" />
-      <path d="M9 8h6M9 12h6" />
+    <svg {...box(size)} {...stroke}>
+      <path d="M6 6l12 12M18 6 6 18" />
     </svg>
   );
 }
 
-export function Tag({ size = 18 }: Props) {
+export function Sun({ size = 16 }: Props) {
   return (
-    <svg {...base(size)}>
-      <path d="M4 7.5a3 3 0 0 1 3-3h4.2c.5 0 1 .2 1.4.6l6.3 6.3a2 2 0 0 1 0 2.8l-4.3 4.3a2 2 0 0 1-2.8 0L5.5 12a2 2 0 0 1-.6-1.4z" />
-      <circle cx="9" cy="9" r="1.3" />
-    </svg>
-  );
-}
-
-export function Sun({ size = 18 }: Props) {
-  return (
-    <svg {...base(size)}>
+    <svg {...box(size)} {...stroke}>
       <circle cx="12" cy="12" r="4" />
-      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4" />
+      <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" />
     </svg>
   );
 }
 
-export function Moon({ size = 18 }: Props) {
+export function Moon({ size = 16 }: Props) {
   return (
-    <svg {...base(size)}>
-      <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2z" />
+    <svg {...box(size)} {...stroke}>
+      <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z" />
     </svg>
   );
 }
