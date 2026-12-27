@@ -177,6 +177,40 @@ export const text = {
     invoiceDate: "تاریخ صورت‌حساب",
     orderThumbAlt: "تصویر سفارش",
 
+
+    // customer receipt
+    paymentSuccessful: "پرداخت موفق بود",
+    paymentSuccessBody: "پرداخت شما با موفقیت ثبت شد.",
+    paymentReceipt: "رسید پرداخت",
+    receiptNumberLabel: "شماره رسید",
+    paymentDate: "تاریخ پرداخت",
+    transactionIdLabel: "شناسه تراکنش",
+    serviceSummary: "خلاصه خدمت",
+    totalPaid: "مبلغ پرداخت‌شده",
+    whatsNext: "مرحله بعد",
+    whatsNextBody: "پرداخت شما ثبت شد. حالا می‌توانید تجربه‌ی خود را امتیاز دهید.",
+    rateProvider: "امتیاز به تعمیرکار",
+    downloadReceipt: "دریافت رسید",
+    demoData: "داده‌ی نمایشی",
+
+    // provider confirmation
+    paymentReceived: "پرداخت مشتری دریافت شد",
+    paymentReceivedBody: "مشتری هزینه‌ی این خدمت را پرداخت کرد.",
+    paymentConfirmed: "پرداخت تأیید شد",
+    orderInformation: "اطلاعات سفارش",
+    paymentBreakdown: "ریز پرداخت",
+    totalCustomerPayment: "کل پرداخت مشتری",
+    commissionLabel: "کارمزد هایورک",
+    example: "نمونه",
+    percent: "٪",
+    netEarnings: "درآمد خالص شما",
+    settlementInfo: "اطلاعات تسویه",
+    settlementStatus: "وضعیت تسویه",
+    pendingSettlement: "در انتظار تسویه",
+    bankAccount: "حساب بانکی",
+    settlementMethod: "روش تسویه",
+    bankTransfer: "واریز بانکی",
+
     // mini timer
     openTimer: "باز کردن تایمر",
     miniLabel: "تایمر در حال اجرا",
@@ -359,6 +393,40 @@ export const text = {
     pendingPayment: "Pending payment",
     invoiceDate: "Invoice date",
     orderThumbAlt: "Order thumbnail",
+
+
+    // customer receipt
+    paymentSuccessful: "Payment successful",
+    paymentSuccessBody: "Your payment has been recorded.",
+    paymentReceipt: "Payment receipt",
+    receiptNumberLabel: "Receipt number",
+    paymentDate: "Payment date",
+    transactionIdLabel: "Transaction ID",
+    serviceSummary: "Service summary",
+    totalPaid: "Total paid",
+    whatsNext: "What's next",
+    whatsNextBody: "Your payment has been recorded. You can now rate the provider.",
+    rateProvider: "Rate service provider",
+    downloadReceipt: "Download receipt",
+    demoData: "Demo data",
+
+    // provider confirmation
+    paymentReceived: "Customer payment received",
+    paymentReceivedBody: "The customer has paid for this service.",
+    paymentConfirmed: "Payment confirmed",
+    orderInformation: "Order information",
+    paymentBreakdown: "Payment breakdown",
+    totalCustomerPayment: "Total customer payment",
+    commissionLabel: "HyWork commission",
+    example: "example",
+    percent: "%",
+    netEarnings: "Your net earnings",
+    settlementInfo: "Settlement information",
+    settlementStatus: "Settlement status",
+    pendingSettlement: "Pending settlement",
+    bankAccount: "Bank account",
+    settlementMethod: "Settlement method",
+    bankTransfer: "Bank transfer",
 
     // mini timer
     openTimer: "Open the timer",

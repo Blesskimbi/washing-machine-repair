@@ -10,7 +10,9 @@ import BreakdownSheet from "./BreakdownSheet";
 import ChargesCard from "./ChargesCard";
 import ConfirmSheet from "./ConfirmSheet";
 import DisputeSheet from "./DisputeSheet";
+import CustomerReceipt from "./CustomerReceipt";
 import InvoiceDoc from "./InvoiceDoc";
+import ProviderPayment from "./ProviderPayment";
 import JobCard from "./JobCard";
 import OptionsBar from "./OptionsBar";
 import PaySheet from "./PaySheet";
@@ -44,7 +46,7 @@ export default function ServiceTimer() {
   const disputed = disputeIsOpen(job);
   /** Once the work is finished the document is the screen, so it takes the
    *  centre column and the ring stands down to a compact total above it. */
-  const asDocument = phase === "review";
+  const asDocument = phase === "review" || phase === "paid";
   const details = demoJob[lang];
   const terms = termsInForce(job);
   const bill = buildBill(terms, worked, job.parts);
@@ -156,15 +158,39 @@ export default function ServiceTimer() {
                 <span className={`badge ${chip.cls}`}>{chip.label}</span>
               </div>
 
-              <InvoiceDoc
-                t={t}
-                lang={lang}
-                job={job}
-                terms={terms}
-                bill={bill}
-                worked={worked}
-                details={details}
-              />
+              {phase === "review" && (
+                <InvoiceDoc
+                  t={t}
+                  lang={lang}
+                  job={job}
+                  terms={terms}
+                  bill={bill}
+                  worked={worked}
+                  details={details}
+                />
+              )}
+
+              {/* Paid: each side sees its own confirmation. */}
+              {phase === "paid" &&
+                (tech ? (
+                  <ProviderPayment
+                    t={t}
+                    lang={lang}
+                    job={job}
+                    bill={bill}
+                    worked={worked}
+                    details={details}
+                  />
+                ) : (
+                  <CustomerReceipt
+                    t={t}
+                    lang={lang}
+                    job={job}
+                    bill={bill}
+                    worked={worked}
+                    details={details}
+                  />
+                ))}
             </>
           ) : (
           <TimerRing progress={progress} active={phase === "work"}>
@@ -213,17 +239,6 @@ export default function ServiceTimer() {
               </>
             )}
 
-            {phase === "paid" && (
-              <>
-                <div className="eyebrow">{t.total}</div>
-                <div className="face-total num">
-                  {amount(bill.total, bill.currency, lang)}
-                </div>
-                <div className="face-hours num">
-                  {t.worked} {clockText}
-                </div>
-              </>
-            )}
           </TimerRing>
           )}
 

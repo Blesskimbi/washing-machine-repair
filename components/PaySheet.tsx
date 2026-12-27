@@ -31,6 +31,15 @@ export default function PaySheet({ t, lang, total, currency, onPick, onClose }: 
         <button onClick={() => onPick("card")}>{t.card}</button>
       </div>
 
+      {/* No gateway, and no card details are ever asked for: this records
+          an online settlement the same way the other two do. */}
+      <div className="actions" style={{ marginTop: 10 }}>
+        <button onClick={() => onPick("online")}>
+          {t.online}
+          <span className="tag demo-tag">{t.demoData}</span>
+        </button>
+      </div>
+
       <div className="actions" style={{ marginTop: 10 }}>
         <button className="link" onClick={onClose}>
           {t.cancel}

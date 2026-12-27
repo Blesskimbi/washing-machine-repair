@@ -120,3 +120,29 @@ export function Back({ size = 18 }: Props) {
     </svg>
   );
 }
+
+export function Check({ size = 18 }: Props) {
+  return (
+    <svg {...base(size)}>
+      <path d="M4.5 12.5l5 5 10-11" />
+    </svg>
+  );
+}
+
+export function Star({ size = 18 }: Props) {
+  return (
+    <svg {...base(size)}>
+      <path d="M12 3.6l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9z" />
+    </svg>
+  );
+}
+
+export function Download({ size = 18 }: Props) {
+  return (
+    <svg {...base(size)}>
+      <path d="M12 3.5v11" />
+      <path d="M7.5 10.5L12 15l4.5-4.5" />
+      <path d="M4.5 19.5h15" />
+    </svg>
+  );
+}
