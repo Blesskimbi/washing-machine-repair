@@ -13,7 +13,6 @@
 :root {
   color-scheme: light;
 
-  --color-bg-primary: #fff;
   --color-bg-secondary: #f4f6f9;
   --color-bg-surface: #e9edf2;
   --color-bg-card: #fff;
@@ -25,25 +24,14 @@
   --color-text-primary: #0d1218;
   --color-text-secondary: #5f6b7a;
   --color-text-dim: #8c97a5;
-  --color-text-muted: #c2cad4;
 
   --color-accent-color: #0d1218;
   --color-accent-hover: #26303c;
 
   /* text and hairlines drawn on top of the accent colour */
   --color-on-accent: #fff;
-  --color-on-accent-dim: #ffffffb8;
-  --color-on-accent-line: #ffffff29;
 
   --color-shadow: #0d121814;
-
-  --color-green-100: #dcfce7;
-  --color-green-500: #00c758;
-  --color-green-800: #016630;
-
-  --color-amber-100: #fef3c7;
-  --color-amber-500: #e08c00;
-  --color-amber-800: #8a4b00;
 
   --color-ig-scrim: #0c1014b3;
 
@@ -59,8 +47,6 @@
 
   --radius-lg: 0.5rem;
   --radius-2xl: 1rem;
-  --radius-card: 22px;
-  --radius-control: 16px;
 
   --sans-stack: Vazirmatn, "yekanBakh", "Geist", system-ui, -apple-system, sans-serif;
 
@@ -69,7 +55,6 @@
   --mini-offset: 20px;
 
   /* dark values - a very dark navy-black, per the design */
-  --d-bg-primary: #0a0e14;
   --d-bg-secondary: #0a0e14;
   --d-bg-surface: #161d27;
   --d-bg-card: #111822;
@@ -81,24 +66,13 @@
   --d-text-primary: #f1f4f8;
   --d-text-secondary: #94a0b0;
   --d-text-dim: #6c7889;
-  --d-text-muted: #39434f;
 
   --d-accent-color: #f1f4f8;
   --d-accent-hover: #d5dbe4;
 
   --d-on-accent: #0a0e14;
-  --d-on-accent-dim: #0a0e14b8;
-  --d-on-accent-line: #0a0e1429;
 
   --d-shadow: #00000066;
-
-  --d-green-100: #06301b;
-  --d-green-500: #00dd68;
-  --d-green-800: #6ff0ab;
-
-  --d-amber-100: #3a2607;
-  --d-amber-500: #ffb02e;
-  --d-amber-800: #ffd68a;
 
   --d-ig-scrim: #000000cc;
 
@@ -115,7 +89,6 @@
   :root:not([data-theme="light"]) {
     color-scheme: dark;
 
-    --color-bg-primary: var(--d-bg-primary);
     --color-bg-secondary: var(--d-bg-secondary);
     --color-bg-surface: var(--d-bg-surface);
     --color-bg-card: var(--d-bg-card);
@@ -125,19 +98,10 @@
     --color-text-primary: var(--d-text-primary);
     --color-text-secondary: var(--d-text-secondary);
     --color-text-dim: var(--d-text-dim);
-    --color-text-muted: var(--d-text-muted);
     --color-accent-color: var(--d-accent-color);
     --color-accent-hover: var(--d-accent-hover);
     --color-on-accent: var(--d-on-accent);
-    --color-on-accent-dim: var(--d-on-accent-dim);
-    --color-on-accent-line: var(--d-on-accent-line);
     --color-shadow: var(--d-shadow);
-    --color-green-100: var(--d-green-100);
-    --color-green-500: var(--d-green-500);
-    --color-green-800: var(--d-green-800);
-    --color-amber-100: var(--d-amber-100);
-    --color-amber-500: var(--d-amber-500);
-    --color-amber-800: var(--d-amber-800);
     --color-ig-scrim: var(--d-ig-scrim);
     --color-glass: var(--d-glass);
     --color-edge: var(--d-edge);
@@ -151,7 +115,6 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --color-bg-primary: var(--d-bg-primary);
   --color-bg-secondary: var(--d-bg-secondary);
   --color-bg-surface: var(--d-bg-surface);
   --color-bg-card: var(--d-bg-card);
@@ -161,19 +124,10 @@
   --color-text-primary: var(--d-text-primary);
   --color-text-secondary: var(--d-text-secondary);
   --color-text-dim: var(--d-text-dim);
-  --color-text-muted: var(--d-text-muted);
   --color-accent-color: var(--d-accent-color);
   --color-accent-hover: var(--d-accent-hover);
   --color-on-accent: var(--d-on-accent);
-  --color-on-accent-dim: var(--d-on-accent-dim);
-  --color-on-accent-line: var(--d-on-accent-line);
   --color-shadow: var(--d-shadow);
-  --color-green-100: var(--d-green-100);
-  --color-green-500: var(--d-green-500);
-  --color-green-800: var(--d-green-800);
-  --color-amber-100: var(--d-amber-100);
-  --color-amber-500: var(--d-amber-500);
-  --color-amber-800: var(--d-amber-800);
   --color-ig-scrim: var(--d-ig-scrim);
   --color-glass: var(--d-glass);
   --color-edge: var(--d-edge);
@@ -579,7 +533,6 @@ a:focus-visible,
 
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { transform: translateY(16px); opacity: 0; } }
-
 
 /* ---------------------------------------------------------------
    Screen 2: the history modal.
