@@ -87,7 +87,7 @@ export default function ServiceTimer() {
   };
 
   return (
-    <main className={`stage ${stage}`}>
+    <main className={`stage ${stage} view-${view}`}>
       <header className="topbar">
         <div className="wordmark">HYWORK</div>
         <div className="topbar-tools">
