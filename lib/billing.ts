@@ -1,4 +1,4 @@
-import type { Lang } from "./i18n";
+import type { Lang } from "./i18n.ts";
 
 const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
 
