@@ -1,8 +1,14 @@
 /* ---------------------------------------------------------------
    Theme tokens.
-   Light is the default. Dark is the block below it; an inline script
-   in app/layout.tsx stamps data-theme on <html> before the first
-   paint. To swap in the client's colours, edit these two blocks.
+
+   Light is the default and dark follows the system on its own, in
+   CSS, with no script involved - a script that runs before paint has
+   to live inside <body>, and React 19 hoists script tags out of the
+   tree, which desynchronises React from the DOM.
+
+   To swap in the client's colours, edit the two value lists in this
+   block: --color-* for light, --d-* for dark. The two blocks after
+   it only apply the dark values; they hold no colours of their own.
    --------------------------------------------------------------- */
 :root {
   color-scheme: light;
@@ -55,48 +61,113 @@
   --radius-control: 16px;
 
   --sans-stack: Vazirmatn, "yekanBakh", "Geist", system-ui, -apple-system, sans-serif;
+
+  /* dark values */
+  --d-bg-primary: #0b0b0c;
+  --d-bg-secondary: #0b0b0c;
+  --d-bg-surface: #1d1d20;
+  --d-bg-card: #151517;
+  --d-bg-hover: #2a2a2f;
+
+  --d-border-color: #2c2c31;
+  --d-border-light: #212124;
+
+  --d-text-primary: #f4f4f5;
+  --d-text-secondary: #9a9aa2;
+  --d-text-dim: #74747c;
+  --d-text-muted: #3a3a40;
+
+  --d-accent-color: #f4f4f5;
+  --d-accent-hover: #d7d7db;
+
+  --d-on-accent: #0b0b0c;
+  --d-on-accent-dim: #0b0b0cb8;
+  --d-on-accent-line: #0b0b0c29;
+
+  --d-shadow: #00000066;
+
+  --d-green-100: #06301b;
+  --d-green-500: #00dd68;
+  --d-green-800: #6ff0ab;
+
+  --d-amber-100: #3a2607;
+  --d-amber-500: #ffb02e;
+  --d-amber-800: #ffd68a;
+
+  --d-ig-scrim: #000000cc;
+
+  --d-glass: #16161ad9;
+  --d-edge: #ffffff0f;
+
+  --d-glow-on: 0.5;
 }
 
+/* dark, following the system, unless light was chosen here */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --color-bg-primary: var(--d-bg-primary);
+    --color-bg-secondary: var(--d-bg-secondary);
+    --color-bg-surface: var(--d-bg-surface);
+    --color-bg-card: var(--d-bg-card);
+    --color-bg-hover: var(--d-bg-hover);
+    --color-border-color: var(--d-border-color);
+    --color-border-light: var(--d-border-light);
+    --color-text-primary: var(--d-text-primary);
+    --color-text-secondary: var(--d-text-secondary);
+    --color-text-dim: var(--d-text-dim);
+    --color-text-muted: var(--d-text-muted);
+    --color-accent-color: var(--d-accent-color);
+    --color-accent-hover: var(--d-accent-hover);
+    --color-on-accent: var(--d-on-accent);
+    --color-on-accent-dim: var(--d-on-accent-dim);
+    --color-on-accent-line: var(--d-on-accent-line);
+    --color-shadow: var(--d-shadow);
+    --color-green-100: var(--d-green-100);
+    --color-green-500: var(--d-green-500);
+    --color-green-800: var(--d-green-800);
+    --color-amber-100: var(--d-amber-100);
+    --color-amber-500: var(--d-amber-500);
+    --color-amber-800: var(--d-amber-800);
+    --color-ig-scrim: var(--d-ig-scrim);
+    --color-glass: var(--d-glass);
+    --color-edge: var(--d-edge);
+    --glow-on: var(--d-glow-on);
+  }
+}
+
+/* dark, chosen with the toggle */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --color-bg-primary: #0b0b0c;
-  --color-bg-secondary: #0b0b0c;
-  --color-bg-surface: #1d1d20;
-  --color-bg-card: #151517;
-  --color-bg-hover: #2a2a2f;
-
-  --color-border-color: #2c2c31;
-  --color-border-light: #212124;
-
-  --color-text-primary: #f4f4f5;
-  --color-text-secondary: #9a9aa2;
-  --color-text-dim: #74747c;
-  --color-text-muted: #3a3a40;
-
-  --color-accent-color: #f4f4f5;
-  --color-accent-hover: #d7d7db;
-
-  --color-on-accent: #0b0b0c;
-  --color-on-accent-dim: #0b0b0cb8;
-  --color-on-accent-line: #0b0b0c29;
-
-  --color-shadow: #00000066;
-
-  --color-green-100: #06301b;
-  --color-green-500: #00dd68;
-  --color-green-800: #6ff0ab;
-
-  --color-amber-100: #3a2607;
-  --color-amber-500: #ffb02e;
-  --color-amber-800: #ffd68a;
-
-  --color-ig-scrim: #000000cc;
-
-  --color-glass: #16161ad9;
-  --color-edge: #ffffff0f;
-
-  --glow-on: 0.5;
+  --color-bg-primary: var(--d-bg-primary);
+  --color-bg-secondary: var(--d-bg-secondary);
+  --color-bg-surface: var(--d-bg-surface);
+  --color-bg-card: var(--d-bg-card);
+  --color-bg-hover: var(--d-bg-hover);
+  --color-border-color: var(--d-border-color);
+  --color-border-light: var(--d-border-light);
+  --color-text-primary: var(--d-text-primary);
+  --color-text-secondary: var(--d-text-secondary);
+  --color-text-dim: var(--d-text-dim);
+  --color-text-muted: var(--d-text-muted);
+  --color-accent-color: var(--d-accent-color);
+  --color-accent-hover: var(--d-accent-hover);
+  --color-on-accent: var(--d-on-accent);
+  --color-on-accent-dim: var(--d-on-accent-dim);
+  --color-on-accent-line: var(--d-on-accent-line);
+  --color-shadow: var(--d-shadow);
+  --color-green-100: var(--d-green-100);
+  --color-green-500: var(--d-green-500);
+  --color-green-800: var(--d-green-800);
+  --color-amber-100: var(--d-amber-100);
+  --color-amber-500: var(--d-amber-500);
+  --color-amber-800: var(--d-amber-800);
+  --color-ig-scrim: var(--d-ig-scrim);
+  --color-glass: var(--d-glass);
+  --color-edge: var(--d-edge);
+  --glow-on: var(--d-glow-on);
 }
 
 /* base */
