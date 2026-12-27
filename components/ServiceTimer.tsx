@@ -89,7 +89,10 @@ export default function ServiceTimer() {
   };
 
   return (
-    <main className={`stage stage-timer ${stage}`} data-phase={phase}>
+    <main
+      className={`stage stage-timer ${stage} view-${view}`}
+      data-phase={phase}
+    >
       <header className="topbar">
         <div className="wordmark">HYWORK</div>
         <div className="topbar-tools">
