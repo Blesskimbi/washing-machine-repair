@@ -302,6 +302,10 @@ main {
 .badge-done { background: var(--color-accent-color); color: var(--color-on-accent); }
 .badge-done::before { opacity: 1; }
 
+/* settled and paid: green, and still, where badge-run's green pulses */
+.badge-paid { background: var(--color-green-100); color: var(--color-green-800); }
+.badge-paid::before { background: var(--color-green-500); opacity: 1; }
+
 @keyframes pulse {
   0%, 100% { opacity: 1; transform: scale(1); }
   50%      { opacity: 0.35; transform: scale(0.8); }
@@ -715,6 +719,13 @@ main {
 button {
   font: inherit;
   font-weight: 700;
+  /* inline-flex, not inline-block: an icon beside a label sits on the
+     text's own centre line instead of riding up on the baseline. Every
+     icon button in the app inherits this. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-height: 51px;
   padding: 12px 24px;
   border: 1px solid transparent;
@@ -818,18 +829,39 @@ button:focus-visible, .field:has(input:focus-visible) {
 .sheet h2 { font-size: 17px; font-weight: 700; }
 .sheet p { color: var(--color-text-secondary); margin-top: 6px; }
 
-.sheet-figure {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+/* ---------------------------------------------------------------
+   One money figure, used by the sheets and by the documents.
+   Label over amount, both centred on the same axis, so a total never
+   reads one way on one screen and another way on the next.
+   --------------------------------------------------------------- */
+.figure {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
   margin: 16px 0;
   padding: 14px 16px;
-  border-radius: 16px;
-  background: var(--color-bg-secondary);
+  border-radius: var(--radius-control);
+  text-align: center;
 }
 
-.sheet-figure strong { font-size: 22px; font-weight: 700; }
+.figure-panel { background: var(--color-bg-secondary); }
+
+.figure-accent {
+  background: var(--color-accent-color);
+  color: var(--color-on-accent);
+}
+
+.figure-label { font-size: 13px; color: var(--color-text-secondary); }
+.figure-accent .figure-label { color: var(--color-on-accent-dim); }
+
+.figure-value {
+  font-size: clamp(22px, 5vw, 28px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.figure .badge { margin-top: 4px; }
 
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { transform: translateY(16px); opacity: 0; } }
@@ -1280,29 +1312,33 @@ button.mini-round:hover:not(:disabled) { background: var(--color-accent-hover); 
   gap: 14px;
   width: 100%;
   min-width: 0;
-  padding: 6px 0;
+  padding: 0 0 6px;
 }
 
-/* the ring's job, reduced to a line */
-.doc-figure {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  text-align: center;
-}
+/* these have a max-width, so without this they sit against the start
+   edge of the column rather than under the middle of the document */
+.doc-wrap > .lead,
+.doc-wrap > .notice,
+.doc-wrap > .link { justify-self: center; }
 
-.doc-figure strong {
-  font-size: clamp(26px, 6vw, 34px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-
-.doc-figure .eyebrow { width: 100%; }
+/* the document sits straight at the top of its column, so its card and
+   the side panels start on the same line */
+.a-dial.doc-wrap { padding-top: 0; }
 
 .doc { text-align: start; }
+
+/* label and amount as two columns, so every value lines up down the
+   page whatever the label beside it is doing. Logical properties, so
+   it reads correctly in both directions. */
+.doc .rows-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.doc .rows,
+.doc .rows-tight { margin: 10px 0 0; }
 
 .doc-head {
   display: flex;
@@ -1324,7 +1360,7 @@ button.mini-round:hover:not(:disabled) { background: var(--color-accent-hover); 
 
 .doc-meta { display: grid; gap: 5px; margin: 0; font-size: 13px; }
 
-.doc-section { padding-top: 16px; }
+.doc-section { padding-top: 18px; }
 
 .doc-section-title {
   font-size: 11px;
@@ -1349,7 +1385,7 @@ button.mini-round:hover:not(:disabled) { background: var(--color-accent-hover); 
   padding: 6px 2px 0;
 }
 
-.doc .receipt-total { margin-top: 18px; }
+.doc .figure { margin: 18px 0 0; }
 
 /* order thumbnail, with the appliance icon as the fallback tile */
 .order-thumb {
@@ -1402,14 +1438,6 @@ button.mini-round:hover:not(:disabled) { background: var(--color-accent-hover); 
 
 .result-body { font-size: 13px; color: var(--color-text-secondary); text-wrap: pretty; }
 
-.result-figure {
-  font-size: clamp(26px, 6vw, 34px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  margin-top: 6px;
-}
-
 /* the thumbnail sits in the corner so it never splits the centred stack */
 .result-thumb { position: absolute; inset-inline-start: 0; top: 0; }
 
@@ -1434,7 +1462,6 @@ button.mini-round:hover:not(:disabled) { background: var(--color-accent-hover); 
   .a-note,
   .lead,
   .notice,
-  .doc-figure,
   .no-print { display: none !important; }
 
   body { padding: 0; background: #fff; color: #000; }

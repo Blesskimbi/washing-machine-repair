@@ -4,6 +4,7 @@ import { amount, estimateTotal, minutes } from "@/lib/bill";
 import { parseRate } from "@/lib/billing";
 import type { Lang, Strings } from "@/lib/i18n";
 import type { Currency, Terms } from "@/lib/job";
+import Figure from "./Figure";
 import Sheet from "./Sheet";
 
 type Props = {
@@ -90,12 +91,10 @@ export default function TermsSheet({ t, lang, currency, terms, onSave, onClose }
         </label>
       </div>
 
-      <div className="sheet-figure">
-        <span className="label">
-          {t.estimate} · {minutes(estimateMin, lang)} {t.minutesUnit}
-        </span>
-        <strong className="num">{amount(preview, c, lang)}</strong>
-      </div>
+      <Figure
+        label={`${t.estimate} · ${minutes(estimateMin, lang)} ${t.minutesUnit}`}
+        value={amount(preview, c, lang)}
+      />
 
       <div className="actions pair">
         <button className="ghost" onClick={onClose}>

@@ -5,6 +5,7 @@ import { COMMISSION_RATE, DEMO_BANK_LAST4, settlement } from "@/lib/invoice";
 import type { Lang, Strings } from "@/lib/i18n";
 import type { Job } from "@/lib/job";
 import DocResult from "./DocResult";
+import Figure from "./Figure";
 
 type Props = {
   t: Strings;
@@ -28,6 +29,7 @@ export default function ProviderPayment({ t, lang, job, bill, worked, details }:
       <DocResult
         title={t.paymentReceived}
         body={t.paymentReceivedBody}
+        label={t.totalCustomerPayment}
         figure={amount(bill.total, c, lang)}
         badge={t.paymentConfirmed}
         thumbAlt={t.orderThumbAlt}
@@ -76,10 +78,7 @@ export default function ProviderPayment({ t, lang, job, bill, worked, details }:
         </dl>
       </section>
 
-      <div className="receipt-total doc-total">
-        <span className="label">{t.netEarnings}</span>
-        <strong className="num">{amount(net, c, lang)}</strong>
-      </div>
+      <Figure tone="accent" label={t.netEarnings} value={amount(net, c, lang)} />
 
       <section className="doc-section">
         <h3 className="doc-section-title">{t.settlementInfo}</h3>

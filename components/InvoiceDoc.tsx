@@ -9,6 +9,7 @@ import {
 } from "@/lib/billing";
 import type { Lang, Strings } from "@/lib/i18n";
 import { startedAt, type Agreement, type Job } from "@/lib/job";
+import Figure from "./Figure";
 import OrderThumb from "./OrderThumb";
 
 type Props = {
@@ -146,16 +147,13 @@ export default function InvoiceDoc({ t, lang, job, terms, bill, worked, details 
         </dl>
       </section>
 
-      <div className="receipt-total doc-total">
-        <span className="label">{t.totalDue}</span>
-        <strong className="num">{amount(bill.total, c, lang)}</strong>
-      </div>
+      <Figure tone="accent" label={t.totalDue} value={amount(bill.total, c, lang)} />
 
       <dl className="rows rows-tight">
         <div className="rows-line">
           <dt>{t.paymentStatus}</dt>
           <dd>
-            <span className={`badge ${paid ? "badge-done" : "badge-paused"}`}>
+            <span className={`badge ${paid ? "badge-paid" : "badge-paused"}`}>
               {paid ? t.chipPaid : t.pendingPayment}
             </span>
           </dd>

@@ -4,6 +4,7 @@ import { dayDate, durationPhrase } from "@/lib/billing";
 import type { Lang, Strings } from "@/lib/i18n";
 import type { Job } from "@/lib/job";
 import DocResult from "./DocResult";
+import Figure from "./Figure";
 import { Download, Star } from "./icons";
 
 type Props = {
@@ -27,6 +28,7 @@ export default function CustomerReceipt({ t, lang, job, bill, worked, details }:
       <DocResult
         title={t.paymentSuccessful}
         body={t.paymentSuccessBody}
+        label={t.totalPaid}
         figure={amount(bill.total, bill.currency, lang)}
         badge={t.chipPaid}
         thumbAlt={t.orderThumbAlt}
@@ -79,10 +81,11 @@ export default function CustomerReceipt({ t, lang, job, bill, worked, details }:
         </dl>
       </section>
 
-      <div className="receipt-total doc-total">
-        <span className="label">{t.totalPaid}</span>
-        <strong className="num">{amount(bill.total, bill.currency, lang)}</strong>
-      </div>
+      <Figure
+        tone="accent"
+        label={t.totalPaid}
+        value={amount(bill.total, bill.currency, lang)}
+      />
 
       <section className="doc-section no-print">
         <h3 className="doc-section-title">{t.whatsNext}</h3>

@@ -2,6 +2,7 @@
 import { amount } from "@/lib/bill";
 import type { Lang, Strings } from "@/lib/i18n";
 import type { Currency, PayMethod } from "@/lib/job";
+import Figure from "./Figure";
 import Sheet from "./Sheet";
 
 type Props = {
@@ -19,10 +20,7 @@ export default function PaySheet({ t, lang, total, currency, onPick, onClose }: 
     <Sheet label={t.payWith} onClose={onClose}>
       <h2>{t.payWith}</h2>
 
-      <div className="sheet-figure">
-        <span className="label">{t.total}</span>
-        <strong className="num">{amount(total, currency, lang)}</strong>
-      </div>
+      <Figure label={t.total} value={amount(total, currency, lang)} />
 
       <div className="actions pair">
         <button data-autofocus onClick={() => onPick("cash")}>

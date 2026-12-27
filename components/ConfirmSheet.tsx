@@ -1,4 +1,5 @@
 "use client";
+import Figure from "./Figure";
 import Sheet from "./Sheet";
 
 type Props = {
@@ -26,10 +27,7 @@ export default function ConfirmSheet({
       <p>{body}</p>
 
       {figure && (
-        <div className="sheet-figure">
-          <span className="label">{figure.label}</span>
-          <strong className="num">{figure.value}</strong>
-        </div>
+        <Figure label={figure.label} value={figure.value} />
       )}
 
       <div className="actions pair" style={{ marginTop: figure ? 0 : 20 }}>

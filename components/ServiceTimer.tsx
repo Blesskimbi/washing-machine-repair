@@ -65,7 +65,7 @@ export default function ServiceTimer() {
           : { label: t.chipPaused, cls: "badge-paused" }
         : phase === "review"
           ? { label: t.chipReview, cls: "" }
-          : { label: t.chipPaid, cls: "badge-done" };
+          : { label: t.chipPaid, cls: "badge-paid" };
 
   const lead =
     phase === "agree"
@@ -150,14 +150,6 @@ export default function ServiceTimer() {
         <div className={`a-dial ${asDocument ? "doc-wrap" : "dial-wrap"}`}>
           {asDocument ? (
             <>
-              <div className="doc-figure">
-                <span className="eyebrow">{t.total}</span>
-                <strong className="num">
-                  {amount(bill.total, bill.currency, lang)}
-                </strong>
-                <span className={`badge ${chip.cls}`}>{chip.label}</span>
-              </div>
-
               {phase === "review" && (
                 <InvoiceDoc
                   t={t}
