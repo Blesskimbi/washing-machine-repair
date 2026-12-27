@@ -1,1 +1,26 @@
-{"name":"hywork-timer","private":true,"scripts":{"dev":"next dev","build":"next build","start":"next start"},"dependencies":{"next":"^16.5.3","react":"^19.3.1","react-dom":"^19.3.1","vazirmatn":"^33.0.3"},"devDependencies":{"@types/node":"^26.6.12","@types/react":"^19.3.4","typescript":"^7.1.2"}}
+{
+  "name": "hywork-timer",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --no-warnings \"lib/**/*.test.ts\""
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vazirmatn": "^33.0.3"
+  },
+  "devDependencies": {
+    "@next/eslint-plugin-next": "^16.5.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "typescript": "^7.1.2"
+  }
+}
