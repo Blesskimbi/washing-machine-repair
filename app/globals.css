@@ -718,3 +718,376 @@ button:focus-visible, .field:has(input:focus-visible) {
 @media (prefers-reduced-motion: reduce) {
   *, *::before { animation: none !important; transition: none !important; }
 }
+
+/* ---------------------------------------------------------------
+   Links that have to look like the buttons next to them.
+   Same tokens, same shapes; only the element differs.
+   --------------------------------------------------------------- */
+a.icon-pill,
+a.pill-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-decoration: none;
+  border: 1px solid var(--color-border-color);
+  border-radius: 999px;
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+  font-weight: 600;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+a.icon-pill { width: 34px; height: 34px; }
+a.pill-link { padding: 7px 14px; font-size: 13px; }
+
+a.icon-pill:hover,
+a.pill-link:hover { background: var(--color-bg-hover); }
+
+a.link-anchor {
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+a.link-anchor:hover { color: var(--color-text-primary); }
+
+a.icon-pill:focus-visible,
+a.pill-link:focus-visible,
+a.link-anchor:focus-visible {
+  outline: 3px solid var(--color-text-secondary);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------
+   Layout slots.
+
+   The markup order is the phone order, and the phone layout is the one
+   that was already here. From 1024px up, .head and .body step out of
+   the way with display:contents and these wrappers are placed into the
+   three columns by hand - so nothing has to be rendered twice.
+   --------------------------------------------------------------- */
+.a-view { display: grid; gap: 10px; }
+
+/* hourly rate and billing unit, beneath the ring */
+.ring-stats { display: flex; justify-content: center; gap: clamp(32px, 6vw, 72px); }
+
+.ring-stats > div { display: grid; gap: 3px; text-align: center; }
+
+.ring-stats dd {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+/* The two figures under the circle, the side panel of past invoices and
+   the charges card outside the agreement step are all wide-layout
+   furniture. The phone keeps the single column it had, so they go.
+   This block stays last: it has to win on source order. */
+@media (max-width: 1023px) {
+  .ring-stats { display: none; }
+  .a-recent { display: none; }
+  .stage:not([data-phase="agree"]) .a-charges { display: none; }
+}
+
+/* ---------------------------------------------------------------
+   Desktop: one wide screen, instead of a phone column stranded in the
+   middle of it. Same ring, same cards, same bar - more room, and the
+   job details and the step progress move out to the sides.
+   --------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  body { padding: 20px 24px; }
+
+  main.stage-timer {
+    max-width: 1440px;
+    min-height: calc(100dvh - 40px);
+    grid-template-columns:
+      minmax(250px, 330px)
+      minmax(420px, 1fr)
+      minmax(250px, 330px);
+    grid-template-rows: auto auto auto 1fr auto;
+    gap: 16px 28px;
+    align-content: start;
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+
+  .stage-timer > .topbar { grid-column: 1 / -1; grid-row: 1; padding-bottom: 2px; }
+
+  /* .head is the far panel whole, so its cards stack against each other
+     rather than against the row heights of the column opposite. .body
+     hands its three children straight to the grid. */
+  .stage-timer > .head {
+    grid-column: 3;
+    grid-row: 2 / 5;
+    align-self: start;
+    gap: 14px;
+  }
+
+  .stage-timer > .body { display: contents; }
+
+  .a-job { grid-column: 1; grid-row: 2; align-self: start; }
+  .a-charges { grid-column: 1; grid-row: 3; align-self: start; }
+
+  .a-dial { grid-column: 2; grid-row: 2 / 5; align-self: center; gap: 26px; }
+
+  .a-note { grid-column: 1 / -1; grid-row: 5; align-self: end; }
+
+  /* the ring, finally given the room */
+  .dial { width: min(42vw, 54vh, 460px); }
+
+  .face .clock { font-size: clamp(38px, 3.6vw, 54px); }
+  .face .eyebrow { font-size: 12px; }
+  .face-total { font-size: clamp(30px, 3vw, 44px); }
+  .face-cost { font-size: clamp(20px, 1.7vw, 25px); }
+  .face-hours { font-size: 12px; padding: 3px 12px; }
+
+  .lead { font-size: 17px; max-width: 420px; }
+  .notice { max-width: 420px; }
+
+  /* step progress reads down the panel, not across a phone */
+  .a-steps .steps {
+    flex-direction: column;
+    align-items: start;
+    gap: 16px;
+    padding: 18px 20px;
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-card);
+    box-shadow: 0 1px 2px var(--color-shadow), inset 0 1px 0 var(--color-edge);
+  }
+
+  .a-steps .step { position: relative; font-size: 13px; }
+
+  /* the rail joining one dot to the next */
+  .a-steps .step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 2px;
+    top: 15px;
+    width: 2px;
+    height: 21px;
+    border-radius: 2px;
+    background: var(--color-border-color);
+  }
+
+  .a-steps .step-done::after { background: var(--color-text-muted); }
+
+  /* the bar keeps its shape, with a little more room for the labels */
+  .bar-inner { max-width: 560px; }
+}
+
+/* ---------------------------------------------------------------
+   History: past invoices, and the hours behind each total.
+   --------------------------------------------------------------- */
+.stage-history {
+  grid-template-rows: auto auto 1fr;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+.page-title { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+
+.history-grid { display: grid; gap: 14px; align-content: start; }
+
+.invoice-list { list-style: none; padding: 0; margin: 10px -10px 0; }
+
+button.invoice-row {
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: none;
+  text-align: start;
+  font-weight: 600;
+}
+
+button.invoice-row:hover:not(:disabled) { background: var(--color-bg-surface); }
+
+button.invoice-row.on {
+  background: var(--color-bg-surface);
+  border-color: var(--color-border-color);
+}
+
+.invoice-row-main { display: grid; gap: 1px; min-width: 0; }
+.invoice-id { font-size: 15px; font-weight: 700; }
+.invoice-row-end { display: grid; gap: 4px; justify-items: end; flex: none; }
+.invoice-row-end strong { font-size: 14px; font-weight: 700; }
+
+.tag {
+  flex: none;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-dim);
+}
+
+.empty {
+  color: var(--color-text-secondary);
+  text-align: center;
+  text-wrap: pretty;
+  padding: 48px 16px;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.summary-grid > div { display: grid; gap: 2px; min-width: 0; }
+.summary-grid strong { font-size: clamp(17px, 2vw, 21px); font-weight: 700; }
+
+.detail-head { margin: 18px 0 8px; }
+
+.stretches { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+
+.stretch {
+  padding: 11px 13px;
+  border-radius: var(--radius-control);
+  background: var(--color-bg-secondary);
+}
+
+.stretch-no {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--color-text-dim);
+  margin-bottom: 5px;
+}
+
+.stretch-grid { display: grid; gap: 5px; margin: 0; font-size: 13px; }
+
+/* the second line of a recent-invoice row, under the number */
+.recent-sub { font-size: 11px; color: var(--color-text-dim); }
+
+/* Two or three small facts on one line.
+   The divider is drawn, not typed: in Persian the digit zero IS a dot,
+   so a "·" between two Persian numerals reads as part of the number.
+   <bdi> around each fact keeps one run's digits out of the next one. */
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; }
+
+.meta > * + *::before {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 0.85em;
+  margin-inline-end: 9px;
+  vertical-align: -0.1em;
+  background: currentColor;
+  opacity: 0.4;
+}
+
+@media (min-width: 1024px) {
+  main.stage-history {
+    max-width: 1100px;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr;
+    gap: 16px;
+  }
+
+  .stage-history > .head { display: grid; gap: 4px; }
+
+  .history-grid {
+    grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .panel-list { position: sticky; top: 20px; }
+}
+
+/* ---------------------------------------------------------------
+   The mini timer.
+
+   Bottom centre on every page but the timer itself, where the real
+   controls already sit there. Same glass, border and shadow as the
+   options bar, so the two read as one family.
+   --------------------------------------------------------------- */
+.mini {
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 60;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--color-glass);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  border: 1px solid var(--color-border-light);
+  box-shadow:
+    0 16px 40px -12px var(--color-shadow),
+    0 2px 8px var(--color-shadow),
+    inset 0 1px 0 var(--color-edge);
+  animation: mini-in 0.25s ease-out;
+}
+
+@keyframes mini-in { from { transform: translateY(12px); opacity: 0; } }
+
+button.mini-open {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+button.mini-open:hover:not(:disabled) { background: var(--color-bg-surface); }
+
+.mini-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--color-text-muted);
+}
+
+.mini.is-run .mini-dot {
+  background: var(--color-green-500);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.mini.is-paused .mini-dot { background: var(--color-amber-500); }
+
+.mini-cost { font-weight: 600; color: var(--color-text-secondary); }
+
+button.mini-round {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  min-height: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-accent-color);
+  color: var(--color-on-accent);
+}
+
+button.mini-round:hover:not(:disabled) { background: var(--color-accent-hover); }
+
+@media (max-width: 379px) {
+  button.mini-open { padding: 7px 10px; font-size: 13px; }
+  .mini-cost { display: none; }
+}
