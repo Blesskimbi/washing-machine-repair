@@ -7,8 +7,22 @@ export const parseRate = (value: string) =>
     value.replace(/[۰-۹]/g, (d) => String(FA_DIGITS.indexOf(d))).replace(/[^\d.]/g, "")
   ) || 0;
 
+const MINUTE = 60_000;
+
+/** Whole completed minutes. A job that has run 1:45:37 bills 105 minutes;
+ *  the 37 seconds are not charged until the minute completes. This is the
+ *  figure the invoice shows as billable time. */
+export const billableMinutes = (ms: number) => Math.floor(Math.max(0, ms) / MINUTE);
+
+/** Cost of the billable minutes, worked out from the exact hourly rate and
+ *  left unrounded here - buildBill rounds once, at the end - so 105 minutes
+ *  at 200,000 an hour is exactly 350,000 and the invoice reproduces by hand. */
 export const cost = (ms: number, ratePerHour: number) =>
-  (ratePerHour * Math.floor(ms / 1000)) / 3600;
+  (ratePerHour * billableMinutes(ms)) / 60;
+
+/** The hourly rate expressed per minute. Shown on the invoice for reference
+ *  only: it is rounded for display and is never what the total is built from. */
+export const perMinuteRate = (ratePerHour: number) => ratePerHour / 60;
 
 const faDigits = (s: string) => s.replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
 

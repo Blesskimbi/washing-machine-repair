@@ -208,7 +208,7 @@ export default function ServiceTimer() {
             </div>
             <div>
               <dt className="eyebrow">{t.billingUnit}</dt>
-              <dd>{t.perSecond}</dd>
+              <dd>{t.perMinute}</dd>
             </div>
           </dl>
 

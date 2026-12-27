@@ -117,7 +117,7 @@ export const text = {
 
     // the two figures under the ring
     billingUnit: "واحد محاسبه",
-    perSecond: "هر ثانیه",
+    perMinute: "هر دقیقه",
 
     // history
     history: "تاریخچه",
@@ -264,7 +264,7 @@ export const text = {
 
     // the two figures under the ring
     billingUnit: "Billing unit",
-    perSecond: "Per second",
+    perMinute: "Every minute",
 
     // history
     history: "History",
