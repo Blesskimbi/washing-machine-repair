@@ -6,6 +6,7 @@ import { text } from "@/lib/i18n";
 import { activeMs } from "@/lib/timer";
 import ActionBar from "./ActionBar";
 import ConfirmSheet from "./ConfirmSheet";
+import HistoryModal from "./HistoryModal";
 import QuietToggles from "./QuietToggles";
 import RateSheet from "./RateSheet";
 import StatsRow from "./StatsRow";
@@ -22,6 +23,7 @@ export default function TimerScreen() {
   const t = text[lang];
 
   const [rateOpen, setRateOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [ask, setAsk] = useState<Ask | null>(null);
 
   const live = current !== null;
@@ -53,11 +55,13 @@ export default function TimerScreen() {
         t={t}
         live={live}
         running={timer.running}
-        onHistory={() => undefined}
+        onHistory={() => setHistoryOpen(true)}
         onRestart={() => setAsk({ kind: "restart" })}
         onEnd={() => setAsk({ kind: "end", at: Date.now() })}
         onToggle={!live ? timer.start : timer.running ? timer.pause : timer.resume}
       />
+
+      {historyOpen && <HistoryModal onClose={() => setHistoryOpen(false)} />}
 
       {rateOpen && (
         <RateSheet

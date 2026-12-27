@@ -7,7 +7,14 @@ type Props = {
   children: React.ReactNode;
 };
 
-const FOCUSABLE = "button:not(:disabled), input:not(:disabled), [href], [tabindex]:not([tabindex='-1'])";
+const FOCUSABLE =
+  "button:not(:disabled), input:not(:disabled), [href], [tabindex]:not([tabindex='-1'])";
+
+/** Open sheets, innermost last. A confirmation opened from inside the
+ *  history modal stacks on top of it, and only the topmost sheet may
+ *  answer Escape or hold the focus trap - otherwise one Escape would
+ *  close both, and the page would unlock its scroll too early. */
+const stack: object[] = [];
 
 /** Bottom sheet on phones, centred dialog from 480px up.
  *  Closes on Escape or a tap outside, locks the page behind it and
@@ -19,10 +26,17 @@ export default function Sheet({ label, onClose, children }: Props) {
     const box = sheet.current;
     if (!box) return;
 
+    const token = {};
+    stack.push(token);
+    const topmost = () => stack[stack.length - 1] === token;
+
+    const previous = document.activeElement as HTMLElement | null;
     const first = box.querySelector<HTMLElement>("[data-autofocus]");
     (first ?? box).focus();
 
     const onKey = (e: KeyboardEvent) => {
+      if (!topmost()) return;
+
       if (e.key === "Escape") {
         onClose();
         return;
@@ -40,9 +54,13 @@ export default function Sheet({ label, onClose, children }: Props) {
 
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
+
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      stack.splice(stack.indexOf(token), 1);
+      // Only the last sheet out unlocks the page.
+      if (!stack.length) document.body.style.overflow = "";
+      previous?.focus?.();
     };
   }, [onClose]);
 
