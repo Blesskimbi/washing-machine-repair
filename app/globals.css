@@ -580,9 +580,6 @@ a:focus-visible,
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { transform: translateY(16px); opacity: 0; } }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before { animation: none !important; transition: none !important; }
-}
 
 /* ---------------------------------------------------------------
    Screen 2: the history modal.
@@ -846,3 +843,39 @@ button.mini-icon:hover:not(:disabled) { background: var(--color-bg-surface); }
 }
 
 .plain a { color: var(--color-text-secondary); }
+
+/* ---------------------------------------------------------------
+   Motion and focus, last so they win.
+   --------------------------------------------------------------- */
+
+/* the dial settles when the timer state changes rather than snapping */
+.dial { transition: box-shadow 0.4s ease, background 0.3s ease; }
+
+.segmented button,
+.quiet,
+button.link-button,
+button.stat-button,
+button.invoice-row { transition: background 0.2s ease, color 0.2s ease, transform 0.12s ease; }
+
+/* gentle press feedback on the small controls too */
+.bar button:active:not(:disabled),
+.mini button:active:not(:disabled),
+.segmented button:active:not(:disabled),
+button.stat-button:active:not(:disabled),
+button.link-button:active:not(:disabled) { transform: scale(0.96); }
+
+/* keep the focus ring legible on the glass surfaces */
+.bar button:focus-visible,
+.mini button:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  button:active:not(:disabled) { transform: none !important; }
+}
