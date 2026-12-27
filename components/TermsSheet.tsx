@@ -9,6 +9,8 @@ import Sheet from "./Sheet";
 type Props = {
   t: Strings;
   lang: Lang;
+  /** the currency in force; it follows the language, so it is not editable here */
+  currency: Currency;
   terms: Terms;
   onSave: (terms: Terms) => void;
   onClose: () => void;
@@ -16,9 +18,9 @@ type Props = {
 
 type MoneyKey = "rate" | "callOut" | "minimum";
 
-export default function TermsSheet({ t, lang, terms, onSave, onClose }: Props) {
+export default function TermsSheet({ t, lang, currency, terms, onSave, onClose }: Props) {
   const [draft, setDraft] = useState<Terms>(terms);
-  const c = draft.currency;
+  const c = currency;
 
   // Amounts are kept per currency, so switching never carries a number
   // from toman into dollars.
@@ -59,19 +61,14 @@ export default function TermsSheet({ t, lang, terms, onSave, onClose }: Props) {
       <p>{t.rateHint}</p>
 
       <div className="stack" style={{ margin: "16px 0" }}>
-        <span className="label">{t.currency}</span>
-        <div className="viewswitch" role="group" aria-label={t.currency}>
-          {(["IRR", "USD"] as Currency[]).map((option) => (
-            <button
-              key={option}
-              className={c === option ? "on" : ""}
-              aria-pressed={c === option}
-              onClick={() => setDraft((d) => ({ ...d, currency: option }))}
-            >
-              {option === "IRR" ? t.cIRR : t.cUSD}
-            </button>
-          ))}
+        {/* Not a choice: the currency comes from the language, so these
+            figures are this language's figures. The other currency keeps
+            its own, untouched, and nothing is ever converted. */}
+        <div className="currency-line">
+          <span className="label">{t.currency}</span>
+          <span className="currency-value">{c === "IRR" ? t.cIRR : t.cUSD}</span>
         </div>
+        <p className="note note-start">{t.currencyFollowsLang}</p>
 
         {field("rate", t.rate)}
         {field("callOut", t.callOut)}

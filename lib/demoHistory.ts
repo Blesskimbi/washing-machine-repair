@@ -1,5 +1,5 @@
 import { buildBill } from "./bill";
-import type { Agreement, Segment } from "./job";
+import type { Agreement, Currency, Segment } from "./job";
 import type { PastInvoice } from "./history";
 
 /** Sample invoices, seeded once on a first run so the history has
@@ -11,13 +11,11 @@ import type { PastInvoice } from "./history";
 const DAY = 86_400_000;
 const MIN = 60_000;
 
-const terms: Agreement = {
-  currency: "IRR",
-  rate: 1_000_000,
-  callOut: 0,
-  minimum: 0,
-  estimateMin: 45,
-  acceptedAt: 0,
+/** The two currencies bill at their own rates. Nothing is converted
+ *  between them, here or anywhere else. */
+const RATES: Record<Currency, Agreement> = {
+  IRR: { currency: "IRR", rate: 1_000_000, callOut: 0, minimum: 0, estimateMin: 45, acceptedAt: 0 },
+  USD: { currency: "USD", rate: 20, callOut: 0, minimum: 0, estimateMin: 45, acceptedAt: 0 },
 };
 
 /** 09:30 local time, `daysAgo` days back. */
@@ -33,8 +31,10 @@ function sample(
   id: string,
   from: number,
   activeMin: number,
-  pauseMin: number
+  pauseMin: number,
+  currency: Currency = "IRR"
 ): PastInvoice {
+  const terms = RATES[currency];
   const firstHalf = Math.floor(activeMin / 2);
   const resumeAt = from + (firstHalf + pauseMin) * MIN;
   const endedAt = resumeAt + (activeMin - firstHalf) * MIN;
@@ -60,5 +60,6 @@ function sample(
 
 export const seedHistory = (): PastInvoice[] => [
   sample("HW-1022", morningOf(9), 95, 12),
+  sample("HW-1021", morningOf(6), 72, 5, "USD"),
   sample("HW-1023", morningOf(4), 129, 9),
 ];

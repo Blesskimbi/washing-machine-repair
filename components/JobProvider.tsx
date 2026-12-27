@@ -12,15 +12,18 @@ import {
   markPaid,
   pause,
   resume,
+  setLang,
   workedMs,
   type Job,
   type PayMethod,
   type Terms,
 } from "@/lib/job";
 
-// The shape gained a history in round 3, so a store saved by an older
-// build is ignored rather than merged into a state that makes no sense.
-const KEY = "hwJob.v3";
+// The shape gained a history in round 3, and in round 4 the currency
+// stopped being stored on the terms and started following the language.
+// A store saved by an older build is ignored rather than merged into a
+// state that makes no sense.
+const KEY = "hwJob.v4";
 
 type Store = { job: Job; history: PastInvoice[] };
 
@@ -155,7 +158,11 @@ export default function JobProvider({ children }: { children: React.ReactNode })
     setTerms: (terms: Terms) => setJob((j) => ({ ...j, terms })),
     newJob: () => setJob(freshJob),
     bump: (ms: number) => setJob((j) => bump(j, ms)),
-    toggleLang: () => setJob((j) => ({ ...j, lang: j.lang === "fa" ? "en" : "fa" })),
+
+    /** Takes the currency with it while the job is still open; once the
+     *  customer has accepted, the agreement holds the currency and this
+     *  only changes the words. See setLang in lib/job.ts. */
+    toggleLang: () => setJob((j) => setLang(j, j.lang === "fa" ? "en" : "fa")),
   };
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;

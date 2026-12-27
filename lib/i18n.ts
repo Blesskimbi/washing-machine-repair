@@ -22,6 +22,9 @@ export const text = {
     cIRR: "تومان",
     cUSD: "دلار",
     rateHint: "نرخ و هزینه‌ها پس از قبول مشتری قفل می‌شوند.",
+    currencyFollowsLang:
+      "واحد پول از زبان پیروی می‌کند. مبلغ‌های هر واحد جداگانه نگه داشته می‌شوند و هیچ تبدیلی انجام نمی‌شود.",
+    currencyLocked: "واحد پول این کار قفل شده است.",
 
     // estimate
     estimate: "برآورد هزینه",
@@ -166,6 +169,9 @@ export const text = {
     cIRR: "Toman",
     cUSD: "Dollar",
     rateHint: "The rate and charges lock once the customer accepts.",
+    currencyFollowsLang:
+      "The currency follows the language. Each currency keeps its own figures and nothing is converted.",
+    currencyLocked: "This job's currency is locked.",
 
     // estimate
     estimate: "Estimated total",
