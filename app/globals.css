@@ -45,6 +45,13 @@
   --color-amber-500: #e08c00;
   --color-amber-800: #8a4b00;
 
+  /* whose screen this is: green for the technician, blue for the
+     customer. Kept apart from the ring's green/amber, which mean
+     running and paused. */
+  --color-blue-100: #dbeafe;
+  --color-blue-500: #2563eb;
+  --color-blue-800: #1e3a8a;
+
   --color-ig-scrim: #0c1014b3;
 
   /* translucent surface for the floating bar, and the hairline of
@@ -94,6 +101,10 @@
   --d-amber-500: #ffb02e;
   --d-amber-800: #ffd68a;
 
+  --d-blue-100: #10213f;
+  --d-blue-500: #5b9bff;
+  --d-blue-800: #c3dbff;
+
   --d-ig-scrim: #000000cc;
 
   --d-glass: #16161ad9;
@@ -130,6 +141,9 @@
     --color-amber-100: var(--d-amber-100);
     --color-amber-500: var(--d-amber-500);
     --color-amber-800: var(--d-amber-800);
+    --color-blue-100: var(--d-blue-100);
+    --color-blue-500: var(--d-blue-500);
+    --color-blue-800: var(--d-blue-800);
     --color-ig-scrim: var(--d-ig-scrim);
     --color-glass: var(--d-glass);
     --color-edge: var(--d-edge);
@@ -164,6 +178,9 @@
   --color-amber-100: var(--d-amber-100);
   --color-amber-500: var(--d-amber-500);
   --color-amber-800: var(--d-amber-800);
+  --color-blue-100: var(--d-blue-100);
+  --color-blue-500: var(--d-blue-500);
+  --color-blue-800: var(--d-blue-800);
   --color-ig-scrim: var(--d-ig-scrim);
   --color-glass: var(--d-glass);
   --color-edge: var(--d-edge);
@@ -372,6 +389,34 @@ main {
   padding-bottom: calc(100px + env(safe-area-inset-bottom));
 }
 
+/* ---------------------------------------------------------------
+   Whose screen is this. A rail across the top and the live segment
+   of the switch carry the colour, so it reads from across a room
+   without anyone having to find the label.
+   --------------------------------------------------------------- */
+.view-tech {
+  --view: var(--color-green-500);
+  --view-soft: var(--color-green-100);
+  --view-ink: var(--color-green-800);
+}
+
+.view-customer {
+  --view: var(--color-blue-500);
+  --view-soft: var(--color-blue-100);
+  --view-ink: var(--color-blue-800);
+}
+
+.stage::before {
+  content: "";
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 60;
+  height: 4px;
+  background: var(--view);
+  transition: background-color 0.35s ease;
+}
+
 .head { display: grid; gap: 10px; }
 
 .body { display: grid; align-content: center; gap: 14px; }
@@ -425,6 +470,9 @@ main {
   padding: 8px 12px;
   border-radius: 999px;
   background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 13px;
   font-weight: 600;
   color: var(--color-text-secondary);
@@ -433,15 +481,24 @@ main {
 .viewswitch button:hover:not(:disabled) { background: var(--color-bg-hover); }
 
 .viewswitch button.on {
-  background: var(--color-bg-card);
-  color: var(--color-text-primary);
+  background: var(--view-soft);
+  color: var(--view-ink);
   box-shadow: 0 1px 3px var(--color-shadow), inset 0 1px 0 var(--color-edge);
+}
+
+.viewswitch button.on::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 7px;
+  border-radius: 999px;
+  background: var(--view);
 }
 
 .viewnote {
   font-size: 12px;
   font-weight: 600;
-  color: var(--color-text-dim);
+  color: var(--view-ink);
   text-align: center;
 }
 
