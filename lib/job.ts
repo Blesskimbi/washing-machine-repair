@@ -12,10 +12,19 @@ export type Segment = { startedAt: number; endedAt: number; reason?: string };
 /** Filled in from step 2 (parts). */
 export type Part = { label: string; price: number };
 
-/** What the technician can still change, kept per currency so switching
- *  between toman and dollars does not carry a number across. */
+/** The currency belongs to the language: Persian bills in toman, English
+ *  in dollars. There is no converting between them anywhere in the app -
+ *  each currency keeps its own figures, and an amount is only ever shown
+ *  with the unit it was entered in. */
+export const currencyFor = (lang: Lang): Currency => (lang === "en" ? "USD" : "IRR");
+
+/** What the technician can still change. Every amount is held per
+ *  currency, so switching language shows that currency's own figure and
+ *  never carries a number across. There is deliberately no `currency`
+ *  field: while a job is unlocked the currency is derived from the
+ *  language, and once accepted it is frozen in the agreement, so the two
+ *  can never disagree. */
 export type Terms = {
-  currency: Currency;
   rate: Record<Currency, string>;
   callOut: Record<Currency, string>;
   minimum: Record<Currency, string>;
@@ -50,7 +59,6 @@ export const initialJob: Job = {
   lang: "fa",
   phase: "agree",
   terms: {
-    currency: "USD",
     rate: { IRR: "1000000", USD: "20" },
     callOut: { IRR: "0", USD: "0" },
     minimum: { IRR: "0", USD: "0" },
@@ -74,10 +82,19 @@ export const isRunning = (job: Job) => job.segments.some((s) => !s.endedAt);
 
 export const startedAt = (job: Job) => job.segments[0]?.startedAt ?? 0;
 
+/** True once the customer has accepted: the figures and the currency are
+ *  settled and nothing the technician does afterwards may move them. */
+export const isLocked = (job: Job) => job.agreement !== null;
+
+/** The currency this job is billed in: the one frozen into the agreement
+ *  if it has been accepted, otherwise the language's own. */
+export const currencyInForce = (job: Job): Currency =>
+  job.agreement ? job.agreement.currency : currencyFor(job.lang);
+
 /** The terms in force: the agreement once accepted, the draft before that. */
 export const termsInForce = (job: Job): Agreement => {
   if (job.agreement) return job.agreement;
-  const c = job.terms.currency;
+  const c = currencyFor(job.lang);
   return {
     currency: c,
     rate: parseRate(job.terms.rate[c]),
@@ -87,6 +104,12 @@ export const termsInForce = (job: Job): Agreement => {
     acceptedAt: 0,
   };
 };
+
+/** Language can change at any point. Before the customer accepts it takes
+ *  the currency with it, because the currency is derived from it. After
+ *  that the agreement holds the currency, so switching language changes
+ *  the words on screen and nothing else. */
+export const setLang = (job: Job, lang: Lang): Job => ({ ...job, lang });
 
 /** A clean job, keeping the language and whatever charges were set up. */
 export const freshJob = (from: Job): Job => ({

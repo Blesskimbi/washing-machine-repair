@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { amount, buildBill, estimateTotal, minutes } from "@/lib/bill";
 import { clockParts } from "@/lib/billing";
 import { demoJob } from "@/lib/demoJob";
@@ -11,12 +12,13 @@ import ConfirmSheet from "./ConfirmSheet";
 import JobCard from "./JobCard";
 import OptionsBar from "./OptionsBar";
 import PaySheet from "./PaySheet";
+import RecentInvoices from "./RecentInvoices";
 import StepIndicator from "./StepIndicator";
 import TermsSheet from "./TermsSheet";
 import TimerRing from "./TimerRing";
 import ViewSwitch, { type View } from "./ViewSwitch";
-import { Moon, Sun } from "./icons";
-import { useJob } from "./useJob";
+import { History, Moon, Sun } from "./icons";
+import { useJob } from "./JobProvider";
 import { useTheme } from "./useTheme";
 
 const HOUR = 3600000;
@@ -28,7 +30,7 @@ type SheetName = "terms" | "breakdown" | "pay";
 export default function ServiceTimer() {
   const timer = useJob();
   const { theme, toggle: toggleTheme } = useTheme();
-  const { job, running, worked } = timer;
+  const { job, history, running, worked } = timer;
   const { lang, phase } = job;
   const t = text[lang];
 
@@ -87,10 +89,16 @@ export default function ServiceTimer() {
   };
 
   return (
-    <main className={`stage ${stage} view-${view}`}>
+    <main
+      className={`stage stage-timer ${stage} view-${view}`}
+      data-phase={phase}
+    >
       <header className="topbar">
         <div className="wordmark">HYWORK</div>
         <div className="topbar-tools">
+          <Link className="icon-pill" href="/history" aria-label={t.historyTitle}>
+            <History />
+          </Link>
           <button
             className="icon-pill"
             onClick={toggleTheme}
@@ -108,16 +116,30 @@ export default function ServiceTimer() {
         </div>
       </header>
 
+      {/* One column on a phone, three from 1024px up. The markup order is
+          the phone order; .head becomes the far side panel there, and
+          .body hands its three children to the grid with display:contents.
+          Past invoices live in .head because the phone does not show them,
+          so their position in the markup only matters to the wide layout. */}
       <div className="head">
-        <StepIndicator phase={phase} t={t} />
-        <ViewSwitch view={view} onChange={setView} t={t} />
-        {!tech && <p className="viewnote">{t.customerView}</p>}
+        <div className="a-steps">
+          <StepIndicator phase={phase} t={t} />
+        </div>
+        <div className="a-view">
+          <ViewSwitch view={view} onChange={setView} t={t} />
+          {!tech && <p className="viewnote">{t.customerView}</p>}
+        </div>
+        <div className="a-recent">
+          <RecentInvoices t={t} lang={lang} history={history} />
+        </div>
       </div>
 
       <div className="body">
-        <JobCard t={t} details={details} view={view} chip={chip.label} chipClass={chip.cls} />
+        <div className="a-job">
+          <JobCard t={t} details={details} view={view} chip={chip.label} chipClass={chip.cls} />
+        </div>
 
-        <div className="dial-wrap">
+        <div className="a-dial dial-wrap">
           <TimerRing progress={progress} active={phase === "work"}>
             <span className={`badge ${chip.cls}`}>{chip.label}</span>
 
@@ -177,6 +199,19 @@ export default function ServiceTimer() {
             )}
           </TimerRing>
 
+          {/* The two figures the spec puts under the circle. The wide
+              layout has room for them; the phone keeps its single column. */}
+          <dl className="ring-stats">
+            <div>
+              <dt className="eyebrow">{t.rate}</dt>
+              <dd className="num">{amount(terms.rate, terms.currency, lang)}</dd>
+            </div>
+            <div>
+              <dt className="eyebrow">{t.billingUnit}</dt>
+              <dd>{t.perSecond}</dd>
+            </div>
+          </dl>
+
           <p className="lead" aria-live="polite">
             {lead}
           </p>
@@ -193,17 +228,19 @@ export default function ServiceTimer() {
           )}
         </div>
 
-        {phase === "agree" && (
+        {/* Always rendered so the wide layout can keep it in view; the
+            phone still only shows it while the charges are being agreed. */}
+        <div className="a-charges">
           <ChargesCard
             t={t}
             lang={lang}
             terms={terms}
-            onEdit={tech ? () => setSheet("terms") : undefined}
+            onEdit={tech && phase === "agree" ? () => setSheet("terms") : undefined}
           />
-        )}
+        </div>
       </div>
 
-      <p className="note">{t.note}</p>
+      <p className="note a-note">{t.note}</p>
 
       <OptionsBar
         phase={phase}
@@ -229,6 +266,7 @@ export default function ServiceTimer() {
         <TermsSheet
           t={t}
           lang={lang}
+          currency={terms.currency}
           terms={job.terms}
           onSave={(next) => {
             timer.setTerms(next);
