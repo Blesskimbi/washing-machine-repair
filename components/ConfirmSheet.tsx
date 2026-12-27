@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import Sheet from "./Sheet";
 
 type Props = {
   title: string;
@@ -20,47 +20,26 @@ export default function ConfirmSheet({
   onConfirm,
   onCancel,
 }: Props) {
-  const confirmButton = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    confirmButton.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [onCancel]);
-
   return (
-    <div className="scrim" onClick={onCancel}>
-      <div
-        className="sheet"
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2>{title}</h2>
-        <p>{body}</p>
+    <Sheet label={title} onClose={onCancel}>
+      <h2>{title}</h2>
+      <p>{body}</p>
 
-        {figure && (
-          <div className="sheet-figure">
-            <span className="label">{figure.label}</span>
-            <strong className="num">{figure.value}</strong>
-          </div>
-        )}
-
-        <div className="actions pair" style={{ marginTop: figure ? 0 : 20 }}>
-          <button className="ghost" onClick={onCancel}>
-            {cancel}
-          </button>
-          <button ref={confirmButton} className="primary" onClick={onConfirm}>
-            {confirm}
-          </button>
+      {figure && (
+        <div className="sheet-figure">
+          <span className="label">{figure.label}</span>
+          <strong className="num">{figure.value}</strong>
         </div>
+      )}
+
+      <div className="actions pair" style={{ marginTop: figure ? 0 : 20 }}>
+        <button className="ghost" onClick={onCancel}>
+          {cancel}
+        </button>
+        <button className="primary" data-autofocus onClick={onConfirm}>
+          {confirm}
+        </button>
       </div>
-    </div>
+    </Sheet>
   );
 }

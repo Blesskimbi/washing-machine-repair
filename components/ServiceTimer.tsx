@@ -1,206 +1,305 @@
 "use client";
 import { useState } from "react";
+import { amount, buildBill, estimateTotal, minutes } from "@/lib/bill";
+import { clockParts } from "@/lib/billing";
+import { demoJob } from "@/lib/demoJob";
 import { text } from "@/lib/i18n";
-import { clockParts, cost, money, parseRate, timeOfDay } from "@/lib/billing";
-import { useTimer } from "./useTimer";
+import { termsInForce, type PayMethod } from "@/lib/job";
+import BreakdownSheet from "./BreakdownSheet";
+import ChargesCard from "./ChargesCard";
 import ConfirmSheet from "./ConfirmSheet";
+import JobCard from "./JobCard";
+import OptionsBar from "./OptionsBar";
+import PaySheet from "./PaySheet";
+import StepIndicator from "./StepIndicator";
+import TermsSheet from "./TermsSheet";
+import TimerRing from "./TimerRing";
+import ViewSwitch, { type View } from "./ViewSwitch";
+import { Moon, Sun } from "./icons";
+import { useJob } from "./useJob";
+import { useTheme } from "./useTheme";
 
+const HOUR = 3600000;
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 
-const BADGE = {
-  idle: "",
-  run: "badge-run",
-  paused: "badge-paused",
-  done: "badge-done",
-} as const;
-
-function WashingMachine() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="4" y="2.5" width="16" height="19" rx="3.5" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M4 7.5h16" stroke="currentColor" strokeWidth="1.6" />
-      <circle cx="12" cy="14.5" r="4.2" stroke="currentColor" strokeWidth="1.6" />
-      <circle cx="7" cy="5" r="1" fill="currentColor" />
-    </svg>
-  );
-}
+type Ask = { kind: "finish"; at: number } | { kind: "decline" } | { kind: "newJob" };
+type SheetName = "terms" | "breakdown" | "pay";
 
 export default function ServiceTimer() {
-  const timer = useTimer();
-  const { job, elapsed } = timer;
-  const { lang, status } = job;
+  const timer = useJob();
+  const { theme, toggle: toggleTheme } = useTheme();
+  const { job, running, worked } = timer;
+  const { lang, phase } = job;
   const t = text[lang];
 
-  const [ask, setAsk] = useState<null | { kind: "finish"; ms: number } | { kind: "reset" }>(null);
+  const [view, setView] = useState<View>("tech");
+  const [ask, setAsk] = useState<Ask | null>(null);
+  const [sheet, setSheet] = useState<SheetName | null>(null);
 
-  const rate = parseRate(job.rate[lang]);
-  const billed = cost(elapsed, rate);
-  const { text: clockText, hasHours } = clockParts(elapsed, lang);
-  const running = status === "run";
-  const active = running || status === "paused";
-  const done = status === "done";
+  const tech = view === "tech";
+  const details = demoJob[lang];
+  const terms = termsInForce(job);
+  const bill = buildBill(terms, worked, job.parts);
+  const { text: clockText, hasHours } = clockParts(worked, lang);
+  const hours = Math.floor(worked / HOUR);
 
-  const askFinish = () => setAsk({ kind: "finish", ms: timer.elapsedNow() });
+  const stage =
+    phase === "work" ? (running ? "is-run" : "is-paused") : phase === "agree" ? "" : "is-done";
+
+  const chip =
+    phase === "agree"
+      ? { label: t.chipAgree, cls: "" }
+      : phase === "work"
+        ? running
+          ? { label: t.chipRun, cls: "badge-run" }
+          : { label: t.chipPaused, cls: "badge-paused" }
+        : phase === "review"
+          ? { label: t.chipReview, cls: "" }
+          : { label: t.chipPaid, cls: "badge-done" };
+
+  const lead =
+    phase === "agree"
+      ? t.leadAgree
+      : phase === "work"
+        ? running
+          ? t.leadWork
+          : t.leadPaused
+        : phase === "review"
+          ? t.leadReview
+          : t.leadPaid;
+
+  const progress = phase === "agree" ? 0 : phase === "work" ? (worked % HOUR) / HOUR : 1;
+
+  const accept = () => {
+    timer.accept();
+    setView("tech");
+  };
+
+  const pay = (method: PayMethod) => {
+    timer.markPaid(method);
+    setSheet(null);
+  };
+
+  const startOver = () => {
+    timer.newJob();
+    setView("tech");
+    setAsk(null);
+  };
 
   return (
-    <main>
+    <main className={`stage ${stage}`}>
       <header className="topbar">
         <div className="wordmark">HYWORK</div>
-        <button
-          className="pill"
-          onClick={timer.toggleLang}
-          disabled={active}
-          aria-label={t.langLabel}
-        >
-          {t.lang}
-        </button>
+        <div className="topbar-tools">
+          <button
+            className="icon-pill"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? t.toLight : t.toDark}
+          >
+            {theme === "dark" ? <Sun /> : <Moon />}
+          </button>
+          <button
+            className="pill"
+            onClick={timer.toggleLang}
+            aria-label={t.langLabel}
+          >
+            {t.lang}
+          </button>
+        </div>
       </header>
 
-      <section className="card row">
-        <div className="job">
-          <div className="job-icon">
-            <WashingMachine />
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <div className="job-title">{t.job}</div>
-            <div className="label">{t.who}</div>
-          </div>
-        </div>
-        <span className={`badge ${BADGE[status]}`}>{t[status]}</span>
-      </section>
+      <div className="head">
+        <StepIndicator phase={phase} t={t} />
+        <ViewSwitch view={view} onChange={setView} t={t} />
+        {!tech && <p className="viewnote">{t.customerView}</p>}
+      </div>
 
-      <section className="card">
-        <div className="row" style={{ marginBottom: 10 }}>
-          <label className="job-title" htmlFor="rate">
-            {t.rate}
-          </label>
-          <span className="label">{t.unit}</span>
-        </div>
-        <div className="field" aria-disabled={status !== "idle"}>
-          <input
-            id="rate"
-            className="num"
-            inputMode="decimal"
-            value={job.rate[lang]}
-            disabled={status !== "idle"}
-            onChange={(e) => timer.setRate(e.target.value)}
-          />
-          <span className="unit">{t.unitShort}</span>
-        </div>
-      </section>
+      <div className="body">
+        <JobCard t={t} details={details} view={view} chip={chip.label} chipClass={chip.cls} />
 
-      {done ? (
-        <section className="card">
-          <div className="job-title">{t.receipt}</div>
-          <dl className="receipt-rows">
-            <dt>{t.job}</dt>
-            <dd>{t.who}</dd>
-            <dt>{t.rate}</dt>
-            <dd className="num">
-              {money(rate, lang)}
-              {t.perHour}
-            </dd>
-            <dt>{t.startedAt}</dt>
-            <dd className="num">{timeOfDay(job.startedAt, lang)}</dd>
-            <dt>{t.finishedAt}</dt>
-            <dd className="num">{timeOfDay(job.finishedAt, lang)}</dd>
-            <dt>{t.worked}</dt>
-            <dd className="num">{clockText}</dd>
-          </dl>
-          <div className="receipt-total">
-            <span>{t.final}</span>
-            <strong className="num">{money(billed, lang)}</strong>
-          </div>
-        </section>
-      ) : (
-        <section className="card hero center">
-          <div className="label">{t.elapsed}</div>
-          <div className="clock num" role="timer" aria-live="off">
-            {hasHours ? clockText : <><span className="off">{clockText.slice(0, 3)}</span>{clockText.slice(3)}</>}
-          </div>
+        <div className="dial-wrap">
+          <TimerRing progress={progress} active={phase === "work"}>
+            <span className={`badge ${chip.cls}`}>{chip.label}</span>
 
-          <div className="cost" style={{ textAlign: "start" }}>
-            <div className="label">{t.now}</div>
-            <div className="cost-value num" aria-live="polite">
-              {money(billed, lang)}
-            </div>
-            <div className="formula num">
-              {money(rate, lang)}
-              {t.perHour} × {clockText}
-            </div>
-          </div>
+            {phase === "agree" && (
+              <>
+                <div className="eyebrow">{t.estimate}</div>
+                <div className="face-total num">
+                  {amount(estimateTotal(terms), terms.currency, lang)}
+                </div>
+                <div className="face-hours num">
+                  {minutes(terms.estimateMin, lang)} {t.minutesUnit}
+                </div>
+              </>
+            )}
 
-          {running && (
-            <div className="tick" aria-hidden="true">
-              <i style={{ width: `${((elapsed % 60000) / 60000) * 100}%` }} />
-            </div>
-          )}
-        </section>
-      )}
+            {phase === "work" && (
+              <>
+                <div className="clock num" role="timer" aria-live="off">
+                  {hasHours ? (
+                    clockText
+                  ) : (
+                    <>
+                      <span className="off">{clockText.slice(0, 3)}</span>
+                      {clockText.slice(3)}
+                    </>
+                  )}
+                </div>
+                <div className="eyebrow" style={{ marginTop: 4 }}>
+                  {t.total}
+                </div>
+                <div className="face-cost num">
+                  {amount(bill.total, bill.currency, lang)}
+                </div>
+                {bill.minimumApplied ? (
+                  <div className="face-hours">{t.minApplied}</div>
+                ) : (
+                  hours > 0 && (
+                    <div className="face-hours num">
+                      {minutes(hours, lang)}{" "}
+                      {hours === 1 ? t.hoursDoneOne : t.hoursDoneMany}
+                    </div>
+                  )
+                )}
+              </>
+            )}
 
-      <div className="actions">
-        {done ? (
-          <button className="primary" onClick={timer.reset}>
-            {t.reset}
-          </button>
-        ) : (
-          <>
-            <button
-              className="primary"
-              onClick={running ? timer.pause : timer.start}
-              disabled={!rate}
-            >
-              {running ? t.pause : status === "paused" ? t.resume : t.start}
+            {(phase === "review" || phase === "paid") && (
+              <>
+                <div className="eyebrow">{t.total}</div>
+                <div className="face-total num">
+                  {amount(bill.total, bill.currency, lang)}
+                </div>
+                <div className="face-hours num">
+                  {t.worked} {clockText}
+                </div>
+              </>
+            )}
+          </TimerRing>
+
+          <p className="lead" aria-live="polite">
+            {lead}
+          </p>
+
+          {tech && job.reported && <p className="notice">{t.reported}</p>}
+          {tech && job.questioned && <p className="notice">{t.questioned}</p>}
+          {!tech && job.reported && <p className="notice">{t.reportedThanks}</p>}
+          {!tech && job.questioned && <p className="notice">{t.questionedThanks}</p>}
+
+          {tech && running && (
+            <button className="link" onClick={() => timer.bump(FIFTEEN_MINUTES)}>
+              {t.demo}
             </button>
-            <div className="pair">
-              <button disabled={!active} onClick={askFinish}>
-                {t.finish}
-              </button>
-              <button
-                className="ghost"
-                disabled={status === "idle"}
-                onClick={() => setAsk({ kind: "reset" })}
-              >
-                {t.reset}
-              </button>
-            </div>
-          </>
+          )}
+        </div>
+
+        {phase === "agree" && (
+          <ChargesCard
+            t={t}
+            lang={lang}
+            terms={terms}
+            onEdit={tech ? () => setSheet("terms") : undefined}
+          />
         )}
       </div>
 
-      {active && (
-        <button className="link center" onClick={() => timer.bump(FIFTEEN_MINUTES)}>
-          {t.demo}
-        </button>
+      <p className="note">{t.note}</p>
+
+      <OptionsBar
+        phase={phase}
+        view={view}
+        running={running}
+        t={t}
+        canStart={terms.rate > 0}
+        onEditCharges={() => setSheet("terms")}
+        onHandOver={() => setView("customer")}
+        onAccept={accept}
+        onDecline={() => setAsk({ kind: "decline" })}
+        onPause={timer.pause}
+        onResume={timer.resume}
+        onFinish={() => setAsk({ kind: "finish", at: Date.now() })}
+        onBreakdown={() => setSheet("breakdown")}
+        onReport={timer.report}
+        onQuestion={timer.question}
+        onApprove={() => setSheet("pay")}
+        onNewJob={() => setAsk({ kind: "newJob" })}
+      />
+
+      {sheet === "terms" && (
+        <TermsSheet
+          t={t}
+          lang={lang}
+          terms={job.terms}
+          onSave={(next) => {
+            timer.setTerms(next);
+            setSheet(null);
+          }}
+          onClose={() => setSheet(null)}
+        />
       )}
 
-      <p className="note">{t.note}</p>
+      {sheet === "breakdown" && (
+        <BreakdownSheet
+          t={t}
+          lang={lang}
+          job={job}
+          bill={bill}
+          worked={worked}
+          onClose={() => setSheet(null)}
+        />
+      )}
+
+      {sheet === "pay" && (
+        <PaySheet
+          t={t}
+          lang={lang}
+          total={bill.total}
+          currency={bill.currency}
+          onPick={pay}
+          onClose={() => setSheet(null)}
+        />
+      )}
 
       {ask?.kind === "finish" && (
         <ConfirmSheet
           title={t.confirmFinish}
           body={t.confirmFinishBody}
-          figure={{ label: t.final, value: money(cost(ask.ms, rate), lang) }}
+          figure={{
+            label: t.final,
+            value: amount(
+              buildBill(terms, timer.workedAt(ask.at), job.parts).total,
+              terms.currency,
+              lang
+            ),
+          }}
           confirm={t.confirmYes}
           cancel={t.cancel}
           onConfirm={() => {
-            timer.finish(ask.ms);
+            timer.finish(ask.at);
             setAsk(null);
           }}
           onCancel={() => setAsk(null)}
         />
       )}
 
-      {ask?.kind === "reset" && (
+      {ask?.kind === "decline" && (
+        <ConfirmSheet
+          title={t.confirmDecline}
+          body={t.confirmDeclineBody}
+          confirm={t.confirmDeclineYes}
+          cancel={t.cancel}
+          onConfirm={startOver}
+          onCancel={() => setAsk(null)}
+        />
+      )}
+
+      {ask?.kind === "newJob" && (
         <ConfirmSheet
           title={t.confirmReset}
           body={t.confirmResetBody}
           confirm={t.confirmClear}
           cancel={t.cancel}
-          onConfirm={() => {
-            timer.reset();
-            setAsk(null);
-          }}
+          onConfirm={startOver}
           onCancel={() => setAsk(null)}
         />
       )}

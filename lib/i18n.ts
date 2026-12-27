@@ -1,74 +1,232 @@
 export const text = {
   fa: {
-    job: "تعمیر ماشین لباسشویی",
-    who: "تعمیرکار خدمات",
+    // people and job
+    technician: "تعمیرکار",
+    customer: "مشتری",
+    appliance: "دستگاه",
+    address: "نشانی",
+
+    // charges
     rate: "نرخ ساعتی",
-    unit: "تومان / ساعت",
-    unitShort: "تومان/ساعت",
     perHour: "/ ساعت",
-    elapsed: "زمان سپری‌شده",
-    now: "هزینه تا این لحظه",
-    final: "مبلغ نهایی",
-    receipt: "صورت‌حساب",
-    start: "شروع کار",
+    callOut: "ایاب و ذهاب",
+    minimum: "حداقل هزینه",
+    labour: "دستمزد کارکرد",
+    minTopUp: "تکمیل تا حداقل",
+    parts: "قطعات",
+    total: "جمع کل",
+    minApplied: "حداقل هزینه اعمال شد",
+    charges: "هزینه‌ها",
+    editCharges: "تنظیم هزینه‌ها",
+    currency: "واحد پول",
+    cIRR: "تومان",
+    cUSD: "دلار",
+    rateHint: "نرخ و هزینه‌ها پس از قبول مشتری قفل می‌شوند.",
+
+    // estimate
+    estimate: "برآورد هزینه",
+    estimateTime: "زمان تقریبی",
+    estimateNote: "این یک برآورد است، نه سقف هزینه.",
+    minutesUnit: "دقیقه",
+
+    // steps and views
+    stepAgree: "توافق",
+    stepWork: "کار",
+    stepReview: "بررسی",
+    stepPaid: "پرداخت",
+    viewAs: "نما",
+    customerView: "شما در نمای مشتری هستید.",
+
+    // status chips
+    chipAgree: "آماده",
+    chipRun: "در حال انجام",
+    chipPaused: "متوقف",
+    chipReview: "بررسی",
+    chipPaid: "پرداخت شد",
+
+    // friendly lines
+    leadAgree: "قبل از شروع، هزینه‌ها را با هم ببینیم.",
+    leadWork: "کار در حال انجام است.",
+    leadPaused: "کار موقتاً متوقف است؛ این زمان حساب نمی‌شود.",
+    leadReview: "کار تمام شد. لطفاً صورت‌حساب را ببینید.",
+    leadPaid: "پرداخت شد. ممنون از همراهی شما.",
+
+    // actions
+    handOver: "دادن به مشتری",
+    accept: "قبول و شروع",
+    notNow: "الان نه",
     pause: "توقف موقت",
     resume: "ادامه کار",
     finish: "پایان کار",
-    reset: "کار جدید",
-    idle: "آماده",
-    run: "در حال انجام",
-    paused: "متوقف",
-    done: "تمام شد",
-    startedAt: "شروع",
-    finishedAt: "پایان",
+    report: "گزارش مشکل",
+    question: "سؤال دارم",
+    approve: "تأیید و پرداخت",
+    breakdown: "ریز صورت‌حساب",
+    receipt: "صورت‌حساب",
+    newJob: "کار جدید",
+    save: "ذخیره",
+    cancel: "انصراف",
+    close: "بستن",
+
+    // flags raised by the customer
+    reported: "مشتری مشکلی را گزارش کرده است.",
+    reportedThanks: "گزارش شما ثبت شد.",
+    questioned: "مشتری درباره‌ی مبلغ سؤال دارد.",
+    questionedThanks: "سؤال شما ثبت شد؛ تعمیرکار آن را با شما مرور می‌کند.",
+
+    // timeline
+    timeline: "زمان‌بندی کار",
+    tlStart: "شروع",
+    tlPause: "توقف",
+    tlResume: "ادامه",
+    tlFinish: "پایان",
+    notCharged: "حساب نشد",
     worked: "زمان کارکرد",
+
+    // payment
+    payWith: "پرداخت با چه روشی انجام شد؟",
+    cash: "نقدی",
+    card: "کارت به کارت",
+    paidWith: "روش پرداخت",
+    paidAtLabel: "زمان پرداخت",
+
+    // confirmations
     confirmFinish: "پایان کار",
     confirmFinishBody: "زمان متوقف می‌شود و صورت‌حساب با این مبلغ ساخته می‌شود.",
-    confirmReset: "پاک کردن این کار",
-    confirmResetBody: "زمان و هزینه‌ی این کار پاک می‌شود و قابل بازگشت نیست.",
     confirmYes: "تأیید و پایان",
-    confirmClear: "پاک کن",
-    cancel: "انصراف",
+    final: "مبلغ نهایی",
+    confirmDecline: "فعلاً شروع نشود؟",
+    confirmDeclineBody: "این توافق پاک می‌شود و به ابتدا برمی‌گردیم.",
+    confirmDeclineYes: "بله، الان نه",
+    confirmReset: "کار جدید",
+    confirmResetBody: "این کار بسته می‌شود و صفحه برای کار بعدی پاک می‌شود.",
+    confirmClear: "باشد، کار جدید",
+
+    // chrome
+    hoursDoneOne: "ساعت کامل",
+    hoursDoneMany: "ساعت کامل",
     demo: "نمایش: ۱۵ دقیقه اضافه کن",
-    note: "زمان روی همین دستگاه نگهداری می‌شود. برای صورت‌حساب رسمی، شروع و پایان کار روی سرور ثبت شود.",
+    note: "این نسخه‌ی نمایشی روی یک دستگاه کار می‌کند. برای استفاده روی دو گوشی و صورت‌حساب رسمی، زمان‌ها باید روی سرور ثبت شوند.",
     lang: "English",
     langLabel: "تغییر زبان به انگلیسی",
+    toDark: "حالت تاریک",
+    toLight: "حالت روشن",
   },
+
   en: {
-    job: "Washing machine repair",
-    who: "Service technician",
+    // people and job
+    technician: "Technician",
+    customer: "Customer",
+    appliance: "Appliance",
+    address: "Address",
+
+    // charges
     rate: "Hourly rate",
-    unit: "US dollars / hour",
-    unitShort: "$/hour",
     perHour: "/hour",
-    elapsed: "Time elapsed",
-    now: "Cost so far",
-    final: "Final payment",
-    receipt: "Receipt",
-    start: "Start job",
+    callOut: "Call-out fee",
+    minimum: "Minimum charge",
+    labour: "Labour",
+    minTopUp: "Top-up to minimum",
+    parts: "Parts",
+    total: "Total",
+    minApplied: "Minimum charge applied",
+    charges: "Charges",
+    editCharges: "Edit charges",
+    currency: "Currency",
+    cIRR: "Toman",
+    cUSD: "Dollar",
+    rateHint: "The rate and charges lock once the customer accepts.",
+
+    // estimate
+    estimate: "Estimated total",
+    estimateTime: "Estimated time",
+    estimateNote: "This is an estimate, not a cap.",
+    minutesUnit: "minutes",
+
+    // steps and views
+    stepAgree: "Agree",
+    stepWork: "Work",
+    stepReview: "Review",
+    stepPaid: "Paid",
+    viewAs: "View",
+    customerView: "You are viewing as the customer.",
+
+    // status chips
+    chipAgree: "Ready",
+    chipRun: "In progress",
+    chipPaused: "Paused",
+    chipReview: "Review",
+    chipPaid: "Paid",
+
+    // friendly lines
+    leadAgree: "Let's look at the costs together before we start.",
+    leadWork: "Work is in progress.",
+    leadPaused: "Work is paused. This time is not charged.",
+    leadReview: "All done. Please look over the bill.",
+    leadPaid: "Paid. Thank you.",
+
+    // actions
+    handOver: "Hand to customer",
+    accept: "Accept and start",
+    notNow: "Not now",
     pause: "Pause",
     resume: "Resume",
     finish: "Finish job",
-    reset: "New job",
-    idle: "Ready",
-    run: "In progress",
-    paused: "Paused",
-    done: "Completed",
-    startedAt: "Started",
-    finishedAt: "Finished",
-    worked: "Time worked",
-    confirmFinish: "Finish the job",
-    confirmFinishBody: "The clock stops and the receipt is created for this amount.",
-    confirmReset: "Clear this job",
-    confirmResetBody: "The time and cost for this job are deleted. This cannot be undone.",
-    confirmYes: "Confirm and finish",
-    confirmClear: "Clear job",
+    report: "Report a problem",
+    question: "I have a question",
+    approve: "Approve and pay",
+    breakdown: "Breakdown",
+    receipt: "Receipt",
+    newJob: "New job",
+    save: "Save",
     cancel: "Cancel",
+    close: "Close",
+
+    // flags raised by the customer
+    reported: "The customer reported a problem.",
+    reportedThanks: "Your report has been noted.",
+    questioned: "The customer has a question about the total.",
+    questionedThanks: "Noted. The technician will go through it with you.",
+
+    // timeline
+    timeline: "Timeline",
+    tlStart: "Started",
+    tlPause: "Paused",
+    tlResume: "Resumed",
+    tlFinish: "Finished",
+    notCharged: "not charged",
+    worked: "Time worked",
+
+    // payment
+    payWith: "How was this paid?",
+    cash: "Cash",
+    card: "Card transfer",
+    paidWith: "Paid by",
+    paidAtLabel: "Paid at",
+
+    // confirmations
+    confirmFinish: "Finish the job",
+    confirmFinishBody: "The clock stops and the bill is created for this amount.",
+    confirmYes: "Confirm and finish",
+    final: "Final amount",
+    confirmDecline: "Not starting yet?",
+    confirmDeclineBody: "These terms are cleared and we go back to the start.",
+    confirmDeclineYes: "Yes, not now",
+    confirmReset: "New job",
+    confirmResetBody: "This job is closed and the screen is cleared for the next one.",
+    confirmClear: "OK, new job",
+
+    // chrome
+    hoursDoneOne: "hour completed",
+    hoursDoneMany: "hours completed",
     demo: "Demo: add 15 minutes",
-    note: "Time is kept on this device. For official billing, record start and finish on the server.",
+    note: "This demo runs on one device. Real two-device use and official billing need the times recorded on a server.",
     lang: "فارسی",
     langLabel: "Switch language to Persian",
+    toDark: "Dark mode",
+    toLight: "Light mode",
   },
 };
 
 export type Lang = keyof typeof text;
+export type Strings = (typeof text)[Lang];
