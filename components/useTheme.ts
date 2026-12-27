@@ -3,34 +3,36 @@ import { useEffect, useState } from "react";
 
 export type Theme = "light" | "dark";
 
-// Same key the inline script in app/layout.tsx reads.
 const KEY = "hwTheme";
+const QUERY = "(prefers-color-scheme: dark)";
 
-const apply = (theme: Theme) => {
-  document.documentElement.dataset.theme = theme;
+const chosen = (): Theme | null => {
+  try {
+    const value = localStorage.getItem(KEY);
+    return value === "dark" || value === "light" ? value : null;
+  } catch {
+    return null;
+  }
 };
 
+/** Dark follows the system through CSS on its own. This only handles
+ *  an explicit choice, stamped as data-theme on <html>, which the
+ *  stylesheet treats as an override. Nothing runs before paint, so a
+ *  choice that differs from the system shows for one frame before it
+ *  applies - the price of not putting a script in the React tree. */
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>("light");
 
-  // The inline script already picked the theme; read it back after mount
-  // so the server and the client render the same first screen.
   useEffect(() => {
-    setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
-  }, []);
+    const saved = chosen();
+    if (saved) document.documentElement.dataset.theme = saved;
 
-  // Follow the system while the person has not chosen for themselves.
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const media = window.matchMedia(QUERY);
+    setTheme(saved ?? (media.matches ? "dark" : "light"));
+
+    // Follow the system while nothing has been chosen here.
     const onChange = () => {
-      let chosen = null;
-      try {
-        chosen = localStorage.getItem(KEY);
-      } catch {}
-      if (chosen === "dark" || chosen === "light") return;
-      const next: Theme = media.matches ? "dark" : "light";
-      apply(next);
-      setTheme(next);
+      if (!chosen()) setTheme(media.matches ? "dark" : "light");
     };
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
@@ -39,7 +41,7 @@ export function useTheme() {
   const toggle = () =>
     setTheme((current) => {
       const next: Theme = current === "dark" ? "light" : "dark";
-      apply(next);
+      document.documentElement.dataset.theme = next;
       try {
         localStorage.setItem(KEY, next);
       } catch {}
