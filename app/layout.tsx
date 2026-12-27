@@ -15,17 +15,24 @@ export const viewport: Viewport = {
   ],
 };
 
-// Runs before the first paint so a saved dark choice never flashes light.
-// Mirrors the storage key and the fallback in components/useTheme.ts.
-const themeScript = `try{var t=localStorage.getItem("hwTheme");if(t!=="dark"&&t!=="light"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
-
+// No script in here. A pre-paint script has to sit inside <body>, and
+// React 19 hoists script tags out of the component tree, which leaves
+// React's idea of the DOM out of step with the real one - the next
+// re-render then fails with "removeChild: node is not a child".
+// Dark mode follows the system in CSS instead; see app/globals.css.
+//
+// translate="no" keeps a browser's page translation from rewriting the
+// Persian text nodes underneath React, which breaks it the same way.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fa" dir="rtl" data-theme="light" suppressHydrationWarning>
-      <body>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        {children}
-      </body>
+    <html
+      lang="fa"
+      dir="rtl"
+      translate="no"
+      className="notranslate"
+      suppressHydrationWarning
+    >
+      <body>{children}</body>
     </html>
   );
 }
