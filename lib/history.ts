@@ -54,7 +54,22 @@ export const pausedMs = (segments: Segment[]) => {
   return Math.max(0, last - first - worked);
 };
 
-export const historyTotals = (history: PastInvoice[]) => ({
-  worked: history.reduce((sum, i) => sum + i.worked, 0),
-  count: history.length,
-});
+/** Totals for the history.
+ *
+ *  Time and the invoice count add up across everything. Money does not:
+ *  there is no exchange rate anywhere in this app, so toman and dollars
+ *  are returned as separate figures, one per currency actually used, in
+ *  the order they first appear. A caller that wants "the total" has to
+ *  decide how to show two of them, which is the point. */
+export const historyTotals = (history: PastInvoice[]) => {
+  const money = new Map<Currency, number>();
+  for (const invoice of history) {
+    money.set(invoice.currency, (money.get(invoice.currency) ?? 0) + invoice.bill.total);
+  }
+
+  return {
+    worked: history.reduce((sum, i) => sum + i.worked, 0),
+    count: history.length,
+    money: [...money].map(([currency, total]) => ({ currency, total })),
+  };
+};

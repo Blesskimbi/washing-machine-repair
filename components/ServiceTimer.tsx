@@ -263,6 +263,7 @@ export default function ServiceTimer() {
         <TermsSheet
           t={t}
           lang={lang}
+          currency={terms.currency}
           terms={job.terms}
           onSave={(next) => {
             timer.setTerms(next);

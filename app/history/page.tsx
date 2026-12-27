@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { amount } from "@/lib/bill";
 import { durationPhrase } from "@/lib/billing";
 import { text } from "@/lib/i18n";
 import { historyTotals } from "@/lib/history";
@@ -53,13 +54,20 @@ export default function HistoryPage() {
       ) : (
         <div className="history-grid">
           <section className="card panel-list">
-            <div className="row">
+            {/* Stacked, not a row: with one money total per currency this
+                line can carry four facts and must not squeeze. */}
+            <div className="panel-head">
               <div className="eyebrow">{t.recent}</div>
+              {/* Time and the count add up; money is listed once per
+                  currency, never summed across them. */}
               <span className="label num meta">
                 <bdi>
                   {n(totals.count)} {t.invoiceCount}
                 </bdi>
                 <bdi>{durationPhrase(totals.worked, job.lang)}</bdi>
+                {totals.money.map(({ currency, total }) => (
+                  <bdi key={currency}>{amount(total, currency, job.lang)}</bdi>
+                ))}
               </span>
             </div>
 

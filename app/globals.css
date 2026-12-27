@@ -1091,3 +1091,19 @@ button.mini-round:hover:not(:disabled) { background: var(--color-accent-hover); 
   button.mini-open { padding: 7px 10px; font-size: 13px; }
   .mini-cost { display: none; }
 }
+
+/* the currency in force, stated rather than chosen: it follows the language */
+.currency-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--color-bg-secondary);
+}
+
+.currency-value { font-weight: 700; }
+
+/* history panel header: label, then the run of facts under it */
+.panel-head { display: grid; gap: 3px; }
