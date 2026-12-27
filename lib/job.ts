@@ -1,0 +1,135 @@
+import type { Lang } from "./i18n";
+import { parseRate } from "./billing";
+
+export type Phase = "agree" | "work" | "review" | "paid";
+export type Currency = "IRR" | "USD";
+export type PayMethod = "cash" | "card";
+
+/** One stretch of work. endedAt 0 means it is still open.
+ *  reason is filled in from step 2 (pause reasons). */
+export type Segment = { startedAt: number; endedAt: number; reason?: string };
+
+/** Filled in from step 2 (parts). */
+export type Part = { label: string; price: number };
+
+/** What the technician can still change, kept per currency so switching
+ *  between toman and dollars does not carry a number across. */
+export type Terms = {
+  currency: Currency;
+  rate: Record<Currency, string>;
+  callOut: Record<Currency, string>;
+  minimum: Record<Currency, string>;
+  estimateMin: string;
+};
+
+/** The terms the customer accepted. Numbers, frozen, with their currency. */
+export type Agreement = {
+  currency: Currency;
+  rate: number;
+  callOut: number;
+  minimum: number;
+  estimateMin: number;
+  acceptedAt: number;
+};
+
+export type Job = {
+  lang: Lang;
+  phase: Phase;
+  terms: Terms;
+  agreement: Agreement | null;
+  segments: Segment[];
+  parts: Part[];
+  finishedAt: number;
+  reported: boolean;
+  questioned: boolean;
+  method: PayMethod | null;
+  paidAt: number;
+};
+
+export const initialJob: Job = {
+  lang: "fa",
+  phase: "agree",
+  terms: {
+    currency: "IRR",
+    rate: { IRR: "1000000", USD: "20" },
+    callOut: { IRR: "0", USD: "0" },
+    minimum: { IRR: "0", USD: "0" },
+    estimateMin: "45",
+  },
+  agreement: null,
+  segments: [],
+  parts: [],
+  finishedAt: 0,
+  reported: false,
+  questioned: false,
+  method: null,
+  paidAt: 0,
+};
+
+/** Worked time, summed from the timeline. Paused gaps are simply not in it. */
+export const workedMs = (job: Job, at: number) =>
+  job.segments.reduce((sum, s) => sum + Math.max(0, (s.endedAt || at) - s.startedAt), 0);
+
+export const isRunning = (job: Job) => job.segments.some((s) => !s.endedAt);
+
+export const startedAt = (job: Job) => job.segments[0]?.startedAt ?? 0;
+
+/** The terms in force: the agreement once accepted, the draft before that. */
+export const termsInForce = (job: Job): Agreement => {
+  if (job.agreement) return job.agreement;
+  const c = job.terms.currency;
+  return {
+    currency: c,
+    rate: parseRate(job.terms.rate[c]),
+    callOut: parseRate(job.terms.callOut[c]),
+    minimum: parseRate(job.terms.minimum[c]),
+    estimateMin: parseRate(job.terms.estimateMin),
+    acceptedAt: 0,
+  };
+};
+
+/** A clean job, keeping the language and whatever charges were set up. */
+export const freshJob = (from: Job): Job => ({
+  ...initialJob,
+  lang: from.lang,
+  terms: from.terms,
+});
+
+export const accept = (job: Job, at: number): Job => ({
+  ...job,
+  phase: "work",
+  agreement: { ...termsInForce(job), acceptedAt: at },
+  segments: [{ startedAt: at, endedAt: 0 }],
+});
+
+export const pause = (job: Job, at: number): Job => ({
+  ...job,
+  segments: job.segments.map((s) => (s.endedAt ? s : { ...s, endedAt: at })),
+});
+
+export const resume = (job: Job, at: number): Job =>
+  isRunning(job) ? job : { ...job, segments: [...job.segments, { startedAt: at, endedAt: 0 }] };
+
+export const finish = (job: Job, at: number): Job => ({
+  ...pause(job, at),
+  phase: "review",
+  finishedAt: at,
+});
+
+export const markPaid = (job: Job, method: PayMethod, at: number): Job => ({
+  ...job,
+  phase: "paid",
+  method,
+  paidAt: at,
+});
+
+/** Demo helper: slide the whole job back, so worked time grows by exactly
+ *  `ms` and the timeline keeps its order and its gaps. */
+export const bump = (job: Job, ms: number): Job => ({
+  ...job,
+  segments: job.segments.map((s) => ({
+    ...s,
+    startedAt: s.startedAt - ms,
+    endedAt: s.endedAt ? s.endedAt - ms : 0,
+  })),
+});
