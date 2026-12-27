@@ -34,3 +34,31 @@ export const timeOfDay = (ts: number, lang: Lang) =>
         minute: "2-digit",
       })
     : "—";
+
+/** fa-IR resolves to the Persian calendar and Persian digits on its own,
+ *  so no date library is needed. */
+export const dayDate = (ts: number, lang: Lang) =>
+  new Date(ts).toLocaleDateString(lang === "fa" ? "fa-IR" : "en-US", {
+    day: "numeric",
+    month: lang === "fa" ? "long" : "short",
+    year: "numeric",
+  });
+
+/** «۲ ساعت و ۹ دقیقه» / "2h 9m". Whole minutes, which is how a person
+ *  reads back a day's work; the charge itself still counts seconds. */
+export const durationPhrase = (ms: number, lang: Lang) => {
+  const total = Math.floor(Math.max(0, ms) / 60_000);
+  const hours = Math.floor(total / 60);
+  const mins = total % 60;
+  const n = (v: number) => v.toLocaleString(lang === "fa" ? "fa-IR" : "en-US");
+
+  if (lang === "en") {
+    if (!hours) return `${n(mins)}m`;
+    return mins ? `${n(hours)}h ${n(mins)}m` : `${n(hours)}h`;
+  }
+
+  const h = `${n(hours)} ساعت`;
+  const m = `${n(mins)} دقیقه`;
+  if (!hours) return m;
+  return mins ? `${h} و ${m}` : h;
+};

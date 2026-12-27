@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "vazirmatn/Vazirmatn-font-face.css";
 import "./globals.css";
+import JobProvider from "@/components/JobProvider";
+import MiniTimer from "@/components/MiniTimer";
 
 export const metadata: Metadata = {
   title: "HYWORK · تایمر خدمات",
@@ -24,7 +26,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fa" dir="rtl" data-theme="light" suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        {children}
+        <JobProvider>
+          {children}
+          <MiniTimer />
+        </JobProvider>
       </body>
     </html>
   );

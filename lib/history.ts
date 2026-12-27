@@ -1,0 +1,60 @@
+import { buildBill, type Bill } from "./bill";
+import type { Currency, Job, PayMethod, Segment } from "./job";
+import { startedAt, termsInForce, workedMs } from "./job";
+
+/** A job that has been paid for, frozen at the moment it was settled.
+ *  The bill is stored as figures, not as terms, so a later rate change
+ *  can never move an invoice that has already been handed over. */
+export type PastInvoice = {
+  id: string;
+  /** when the customer accepted, and when they paid */
+  startedAt: number;
+  paidAt: number;
+  /** the stretches of work, so the history can show the hours behind the total */
+  segments: Segment[];
+  worked: number;
+  currency: Currency;
+  bill: Bill;
+  method: PayMethod | null;
+  /** seeded sample data, labelled as such wherever it is shown */
+  demo?: boolean;
+};
+
+/** Invoices are numbered from 1024 so the seeded samples below, which sit
+ *  under it, can never collide with one minted from real work. */
+export const FIRST_INVOICE_NO = 1024;
+
+export const invoiceNo = (history: PastInvoice[]) =>
+  FIRST_INVOICE_NO + history.filter((i) => !i.demo).length;
+
+/** Close a paid job into an invoice. `at` is the moment of payment. */
+export function archive(job: Job, history: PastInvoice[], at: number): PastInvoice {
+  const terms = termsInForce(job);
+  const worked = workedMs(job, at);
+
+  return {
+    id: `HW-${invoiceNo(history)}`,
+    startedAt: startedAt(job) || terms.acceptedAt || at,
+    paidAt: at,
+    segments: job.segments,
+    worked,
+    currency: terms.currency,
+    bill: buildBill(terms, worked, job.parts),
+    method: job.method,
+  };
+}
+
+/** Worked and paused time for one stretch-to-stretch session. A gap
+ *  between two segments is a pause; time after the last one is not. */
+export const pausedMs = (segments: Segment[]) => {
+  if (segments.length < 2) return 0;
+  const first = segments[0].startedAt;
+  const last = segments[segments.length - 1].endedAt || first;
+  const worked = segments.reduce((sum, s) => sum + Math.max(0, (s.endedAt || s.startedAt) - s.startedAt), 0);
+  return Math.max(0, last - first - worked);
+};
+
+export const historyTotals = (history: PastInvoice[]) => ({
+  worked: history.reduce((sum, i) => sum + i.worked, 0),
+  count: history.length,
+});

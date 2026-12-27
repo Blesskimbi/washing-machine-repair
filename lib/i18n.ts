@@ -111,6 +111,36 @@ export const text = {
     langLabel: "تغییر زبان به انگلیسی",
     toDark: "حالت تاریک",
     toLight: "حالت روشن",
+
+    // the two figures under the ring
+    billingUnit: "واحد محاسبه",
+    perSecond: "هر ثانیه",
+
+    // history
+    history: "تاریخچه",
+    historyTitle: "صورت‌حساب‌های پیشین",
+    historyLead: "کارهای پرداخت‌شده، با ساعت‌های کارکرد پشت هر مبلغ.",
+    recent: "صورت‌حساب‌های اخیر",
+    seeAll: "دیدن همه",
+    backToTimer: "بازگشت به تایمر",
+    invoiceCount: "صورت‌حساب",
+    sessionCount: "نوبت کاری",
+    stretch: "نوبت",
+    startTime: "ساعت شروع",
+    endTime: "ساعت پایان",
+    activeFor: "مدت فعالیت",
+    pausedFor: "مدت توقف",
+    workedHours: "ساعت‌های کارکرد",
+    totalActive: "کل زمان فعالیت",
+    totalCost: "مجموع هزینه",
+    cost: "هزینه",
+    paidOn: "تاریخ پرداخت",
+    demoInvoice: "نمونه",
+    emptyHistory: "هنوز صورت‌حسابی ثبت نشده است. با پرداخت یک کار، اولین صورت‌حساب ساخته می‌شود.",
+
+    // mini timer
+    openTimer: "باز کردن تایمر",
+    miniLabel: "تایمر در حال اجرا",
   },
 
   en: {
@@ -225,6 +255,36 @@ export const text = {
     langLabel: "Switch language to Persian",
     toDark: "Dark mode",
     toLight: "Light mode",
+
+    // the two figures under the ring
+    billingUnit: "Billing unit",
+    perSecond: "Per second",
+
+    // history
+    history: "History",
+    historyTitle: "Previous invoices",
+    historyLead: "Jobs that have been paid for, with the hours behind each total.",
+    recent: "Recent invoices",
+    seeAll: "See all",
+    backToTimer: "Back to the timer",
+    invoiceCount: "invoices",
+    sessionCount: "stretches",
+    stretch: "Stretch",
+    startTime: "Start time",
+    endTime: "End time",
+    activeFor: "Active for",
+    pausedFor: "Paused for",
+    workedHours: "Hours worked",
+    totalActive: "Total active time",
+    totalCost: "Total cost",
+    cost: "Cost",
+    paidOn: "Paid on",
+    demoInvoice: "Sample",
+    emptyHistory: "No invoices yet. Paying for a job creates the first one.",
+
+    // mini timer
+    openTimer: "Open the timer",
+    miniLabel: "Timer running",
   },
 };
 

@@ -93,3 +93,30 @@ export function Moon({ size = 18 }: Props) {
     </svg>
   );
 }
+
+export function History({ size = 18 }: Props) {
+  return (
+    <svg {...base(size)}>
+      <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" />
+      <path d="M3.2 4.5v4.2h4.2" />
+      <path d="M12 7.5V12l3 1.8" />
+    </svg>
+  );
+}
+
+export function Close({ size = 18 }: Props) {
+  return (
+    <svg {...base(size)}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  );
+}
+
+export function Back({ size = 18 }: Props) {
+  return (
+    <svg {...base(size)}>
+      <path d="M10 5 3.5 12 10 19" />
+      <path d="M3.5 12h17" />
+    </svg>
+  );
+}
