@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "vazirmatn/Vazirmatn-font-face.css";
 import "./globals.css";
 import TimerProvider from "@/components/TimerProvider";
+import MiniTimer from "@/components/MiniTimer";
 
 export const metadata: Metadata = {
   title: "HYWORK · تایمر خدمات",
@@ -38,7 +39,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <body>
-        <TimerProvider>{children}</TimerProvider>
+        <TimerProvider>
+          {children}
+          <MiniTimer />
+        </TimerProvider>
       </body>
     </html>
   );
