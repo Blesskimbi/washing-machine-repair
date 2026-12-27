@@ -1,5 +1,12 @@
 /** Demo details for the job card. Fixed for step 1; the charges
- *  (rate, call-out fee, minimum) are the editable part. */
+ *  (rate, call-out fee, minimum) are the editable part.
+ *
+ *  `image` is the order thumbnail. Leave it out and the screens fall back
+ *  to the appliance icon; set it to a path under /public to show a real
+ *  photograph instead. */
+export type OrderImage = { src: string; alt: string };
+
+export const orderImage: OrderImage | null = null;
 export const demoJob = {
   fa: {
     service: "تعمیر ماشین لباسشویی",

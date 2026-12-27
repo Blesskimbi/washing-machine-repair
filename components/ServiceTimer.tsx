@@ -10,6 +10,7 @@ import BreakdownSheet from "./BreakdownSheet";
 import ChargesCard from "./ChargesCard";
 import ConfirmSheet from "./ConfirmSheet";
 import DisputeSheet from "./DisputeSheet";
+import InvoiceDoc from "./InvoiceDoc";
 import JobCard from "./JobCard";
 import OptionsBar from "./OptionsBar";
 import PaySheet from "./PaySheet";
@@ -41,6 +42,9 @@ export default function ServiceTimer() {
 
   const tech = view === "tech";
   const disputed = disputeIsOpen(job);
+  /** Once the work is finished the document is the screen, so it takes the
+   *  centre column and the ring stands down to a compact total above it. */
+  const asDocument = phase === "review";
   const details = demoJob[lang];
   const terms = termsInForce(job);
   const bill = buildBill(terms, worked, job.parts);
@@ -141,7 +145,28 @@ export default function ServiceTimer() {
           <JobCard t={t} details={details} view={view} chip={chip.label} chipClass={chip.cls} />
         </div>
 
-        <div className="a-dial dial-wrap">
+        <div className={`a-dial ${asDocument ? "doc-wrap" : "dial-wrap"}`}>
+          {asDocument ? (
+            <>
+              <div className="doc-figure">
+                <span className="eyebrow">{t.total}</span>
+                <strong className="num">
+                  {amount(bill.total, bill.currency, lang)}
+                </strong>
+                <span className={`badge ${chip.cls}`}>{chip.label}</span>
+              </div>
+
+              <InvoiceDoc
+                t={t}
+                lang={lang}
+                job={job}
+                terms={terms}
+                bill={bill}
+                worked={worked}
+                details={details}
+              />
+            </>
+          ) : (
           <TimerRing progress={progress} active={phase === "work"}>
             <span className={`badge ${chip.cls}`}>{chip.label}</span>
 
@@ -188,7 +213,7 @@ export default function ServiceTimer() {
               </>
             )}
 
-            {(phase === "review" || phase === "paid") && (
+            {phase === "paid" && (
               <>
                 <div className="eyebrow">{t.total}</div>
                 <div className="face-total num">
@@ -200,9 +225,11 @@ export default function ServiceTimer() {
               </>
             )}
           </TimerRing>
+          )}
 
           {/* The two figures the spec puts under the circle. The wide
               layout has room for them; the phone keeps its single column. */}
+          {!asDocument && (
           <dl className="ring-stats">
             <div>
               <dt className="eyebrow">{t.rate}</dt>
@@ -213,6 +240,7 @@ export default function ServiceTimer() {
               <dd>{t.perMinute}</dd>
             </div>
           </dl>
+          )}
 
           <p className="lead" aria-live="polite">
             {lead}
