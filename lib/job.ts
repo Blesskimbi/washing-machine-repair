@@ -50,7 +50,7 @@ export const initialJob: Job = {
   lang: "fa",
   phase: "agree",
   terms: {
-    currency: "IRR",
+    currency: "USD",
     rate: { IRR: "1000000", USD: "20" },
     callOut: { IRR: "0", USD: "0" },
     minimum: { IRR: "0", USD: "0" },
