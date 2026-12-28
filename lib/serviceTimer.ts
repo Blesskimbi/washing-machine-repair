@@ -120,17 +120,18 @@ export const toSession = (c: ClockState, p: Pricing, at: number): SavedSession =
 
 const pad = (n: number) => String(Math.floor(n)).padStart(2, "0");
 
-const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
-const faDigits = (s: string) => s.replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
-
-/** MM:SS, and H:MM:SS once an hour has passed. */
-export function readout(ms: number, lang: "fa" | "en") {
+/** MM:SS, and H:MM:SS once an hour has passed.
+ *
+ *  Latin digits in both languages, as the design has them: a stopwatch
+ *  face reads as a machine readout, the glyphs stay the same width as
+ *  they tick, and it is the one place the design does not use Persian
+ *  numerals. The money beside it still follows the language. */
+export function readout(ms: number) {
   const total = Math.floor(Math.max(0, ms) / 1000);
   const hours = Math.floor(total / 3600);
-  const text = hours
+  return hours
     ? `${hours}:${pad((total / 60) % 60)}:${pad(total % 60)}`
     : `${pad(total / 60)}:${pad(total % 60)}`;
-  return lang === "fa" ? faDigits(text) : text;
 }
 
 /** The ring turns once a minute, so the caption counts the seconds of the

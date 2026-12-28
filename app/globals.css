@@ -52,6 +52,12 @@
   --color-blue-500: #2563eb;
   --color-blue-800: #1e3a8a;
 
+  /* the timer's sweep. Deeper in light so it holds against white,
+     warmer in dark where it has room to glow. */
+  --color-gold-500: #c08a2b;
+  --color-gold-300: #e0b464;
+  --color-gold-glow: #c08a2b00;
+
   --color-ig-scrim: #0c1014b3;
 
   /* translucent surface for the floating bar, and the hairline of
@@ -105,6 +111,10 @@
   --d-blue-500: #5b9bff;
   --d-blue-800: #c3dbff;
 
+  --d-gold-500: #d7a451;
+  --d-gold-300: #e8cb96;
+  --d-gold-glow: #d7a45166;
+
   --d-ig-scrim: #000000cc;
 
   --d-glass: #16161ad9;
@@ -144,7 +154,13 @@
     --color-blue-100: var(--d-blue-100);
     --color-blue-500: var(--d-blue-500);
     --color-blue-800: var(--d-blue-800);
-    --color-ig-scrim: var(--d-ig-scrim);
+    --color-gold-500: var(--d-gold-500);
+    --color-gold-300: var(--d-gold-300);
+    --color-gold-glow: var(--d-gold-glow);
+    --color-gold-500: var(--d-gold-500);
+  --color-gold-300: var(--d-gold-300);
+  --color-gold-glow: var(--d-gold-glow);
+  --color-ig-scrim: var(--d-ig-scrim);
     --color-glass: var(--d-glass);
     --color-edge: var(--d-edge);
     --glow-on: var(--d-glow-on);
@@ -1515,9 +1531,22 @@ button.mini-round:hover:not(:disabled) { background: var(--color-accent-hover); 
   width: 100%;
   min-height: calc(100dvh - 32px);
   display: grid;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: auto 1fr;
   gap: 16px;
   padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+.svc-top { display: flex; justify-content: flex-end; }
+
+button.svc-lang {
+  min-height: 0;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border-color: var(--color-border-color);
+  background: var(--color-bg-card);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px var(--color-shadow), inset 0 1px 0 var(--color-edge);
 }
 
 .svc-centre {
@@ -1532,6 +1561,8 @@ button.mini-round:hover:not(:disabled) { background: var(--color-accent-hover); 
   position: relative;
   width: min(72vw, 46vh, 340px);
   aspect-ratio: 1;
+  filter: drop-shadow(0 22px 34px var(--color-shadow))
+          drop-shadow(0 2px 4px var(--color-shadow));
 }
 
 .svc-ring {
@@ -1543,13 +1574,20 @@ button.mini-round:hover:not(:disabled) { background: var(--color-accent-hover); 
 }
 
 .svc-bezel {
-  fill: var(--color-bg-card);
+  fill: url(#svcBezel);
   stroke: var(--color-border-light);
   stroke-width: 1;
 }
 
+/* the hairline of light along the bezel's lit edge */
+.svc-bezel-edge {
+  fill: none;
+  stroke: var(--color-edge);
+  stroke-width: 1.2;
+}
+
 .svc-face {
-  fill: var(--color-bg-surface);
+  fill: url(#svcFace);
   stroke: var(--color-border-light);
   stroke-width: 1;
 }
@@ -1562,9 +1600,10 @@ button.mini-round:hover:not(:disabled) { background: var(--color-accent-hover); 
 
 /* every fifth tick reaches further in and takes the sweep's colour */
 .svc-tick-long {
-  stroke: var(--color-accent-color);
+  stroke: var(--color-gold-500);
   stroke-width: 2.6;
-  opacity: 0.55;
+  opacity: 0.6;
+  transition: opacity 0.35s ease;
 }
 
 .svc-track {
@@ -1575,21 +1614,32 @@ button.mini-round:hover:not(:disabled) { background: var(--color-accent-hover); 
 
 .svc-sweep {
   fill: none;
-  stroke: var(--color-accent-color);
-  stroke-width: 4;
+  stroke: url(#svcSweep);
+  stroke-width: 4.4;
   stroke-linecap: round;
-  opacity: 0.55;
+  opacity: 0.6;
   transition: opacity 0.35s ease;
 }
 
-.svc-knob { fill: var(--color-accent-color); opacity: 0.55; transition: opacity 0.35s ease; }
+.svc-knob { fill: var(--color-gold-500); opacity: 0.6; transition: opacity 0.35s ease; }
 
-.svc-knob-halo { fill: var(--color-accent-color); opacity: 0.1; }
+/* the bead's highlight, and the light it spills on the bezel */
+.svc-knob-lit { fill: var(--color-gold-300); opacity: 0; transition: opacity 0.35s ease; }
 
-/* the sweep comes up to full strength while the clock is running */
-.is-running .svc-sweep,
+.svc-knob-halo { fill: var(--color-gold-500); opacity: 0.12; }
+
+/* everything comes up to full while the clock is running, and the sweep
+   breathes so a glance tells you it is moving */
+.is-running .svc-sweep { opacity: 1; animation: svc-breathe 3.6s ease-in-out infinite; }
 .is-running .svc-knob { opacity: 1; }
-.is-running .svc-tick-long { opacity: 0.8; }
+.is-running .svc-knob-lit { opacity: 0.9; }
+.is-running .svc-knob-halo { opacity: 0.3; }
+.is-running .svc-tick-long { opacity: 0.95; }
+
+@keyframes svc-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.82; }
+}
 
 /* the readout sits in the middle of the face */
 .svc-readout {
