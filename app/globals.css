@@ -52,6 +52,12 @@
   --color-blue-500: #2563eb;
   --color-blue-800: #1e3a8a;
 
+  /* the timer's sweep. Deeper in light so it holds against white,
+     warmer in dark where it has room to glow. */
+  --color-gold-500: #c08a2b;
+  --color-gold-300: #e0b464;
+  --color-gold-glow: #c08a2b00;
+
   --color-ig-scrim: #0c1014b3;
 
   /* translucent surface for the floating bar, and the hairline of
@@ -105,6 +111,10 @@
   --d-blue-500: #5b9bff;
   --d-blue-800: #c3dbff;
 
+  --d-gold-500: #d7a451;
+  --d-gold-300: #e8cb96;
+  --d-gold-glow: #d7a45166;
+
   --d-ig-scrim: #000000cc;
 
   --d-glass: #16161ad9;
@@ -144,7 +154,13 @@
     --color-blue-100: var(--d-blue-100);
     --color-blue-500: var(--d-blue-500);
     --color-blue-800: var(--d-blue-800);
-    --color-ig-scrim: var(--d-ig-scrim);
+    --color-gold-500: var(--d-gold-500);
+    --color-gold-300: var(--d-gold-300);
+    --color-gold-glow: var(--d-gold-glow);
+    --color-gold-500: var(--d-gold-500);
+  --color-gold-300: var(--d-gold-300);
+  --color-gold-glow: var(--d-gold-glow);
+  --color-ig-scrim: var(--d-ig-scrim);
     --color-glass: var(--d-glass);
     --color-edge: var(--d-edge);
     --glow-on: var(--d-glow-on);
@@ -1501,4 +1517,254 @@ button.mini-round:hover:not(:disabled) { background: var(--color-accent-hover); 
 
   .result-mark { border: 1px solid #000; }
   .result-title { color: #000; }
+}
+
+/* ---------------------------------------------------------------
+   /timer - the standalone service timer.
+
+   The layout follows the attached design exactly; every colour is a
+   project token, so the screen follows light and dark like the rest of
+   the app. Everything here is prefixed svc- and used by that page only.
+   --------------------------------------------------------------- */
+.svc-stage {
+  max-width: none;
+  width: 100%;
+  min-height: calc(100dvh - 32px);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 16px;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+.svc-top { display: flex; justify-content: flex-end; }
+
+button.svc-lang {
+  min-height: 0;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border-color: var(--color-border-color);
+  background: var(--color-bg-card);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px var(--color-shadow), inset 0 1px 0 var(--color-edge);
+}
+
+.svc-centre {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(28px, 6vh, 56px);
+}
+
+/* the dial */
+.svc-dial {
+  position: relative;
+  width: min(72vw, 46vh, 340px);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 22px 34px var(--color-shadow))
+          drop-shadow(0 2px 4px var(--color-shadow));
+}
+
+.svc-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.svc-bezel {
+  fill: url(#svcBezel);
+  stroke: var(--color-border-light);
+  stroke-width: 1;
+}
+
+/* the hairline of light along the bezel's lit edge */
+.svc-bezel-edge {
+  fill: none;
+  stroke: var(--color-edge);
+  stroke-width: 1.2;
+}
+
+.svc-face {
+  fill: url(#svcFace);
+  stroke: var(--color-border-light);
+  stroke-width: 1;
+}
+
+.svc-tick {
+  stroke: var(--color-text-muted);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+/* every fifth tick reaches further in and takes the sweep's colour */
+.svc-tick-long {
+  stroke: var(--color-gold-500);
+  stroke-width: 2.6;
+  opacity: 0.6;
+  transition: opacity 0.35s ease;
+}
+
+.svc-track {
+  fill: none;
+  stroke: var(--color-border-light);
+  stroke-width: 4;
+}
+
+.svc-sweep {
+  fill: none;
+  stroke: url(#svcSweep);
+  stroke-width: 4.4;
+  stroke-linecap: round;
+  opacity: 0.6;
+  transition: opacity 0.35s ease;
+}
+
+.svc-knob { fill: var(--color-gold-500); opacity: 0.6; transition: opacity 0.35s ease; }
+
+/* the bead's highlight, and the light it spills on the bezel */
+.svc-knob-lit { fill: var(--color-gold-300); opacity: 0; transition: opacity 0.35s ease; }
+
+.svc-knob-halo { fill: var(--color-gold-500); opacity: 0.12; }
+
+/* everything comes up to full while the clock is running, and the sweep
+   breathes so a glance tells you it is moving */
+.is-running .svc-sweep { opacity: 1; animation: svc-breathe 3.6s ease-in-out infinite; }
+.is-running .svc-knob { opacity: 1; }
+.is-running .svc-knob-lit { opacity: 0.9; }
+.is-running .svc-knob-halo { opacity: 0.3; }
+.is-running .svc-tick-long { opacity: 0.95; }
+
+@keyframes svc-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.82; }
+}
+
+/* the readout sits in the middle of the face */
+.svc-readout {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.svc-caption {
+  font-size: clamp(10px, 1.4vw, 12px);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--color-text-dim);
+  /* a number then a Latin word: keep the digits leading, as designed,
+     instead of letting the RTL page reorder them */
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.svc-clock {
+  font-size: clamp(34px, 9vw, 54px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  color: var(--color-text-primary);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* the rate on the reading side, the billing unit opposite */
+.svc-stats {
+  display: flex;
+  justify-content: center;
+  gap: clamp(48px, 18vw, 180px);
+  margin: 0;
+}
+
+.svc-stats > div { display: grid; gap: 4px; text-align: center; }
+
+.svc-stats dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-dim);
+}
+
+.svc-stats dd {
+  margin: 0;
+  font-size: clamp(15px, 2.2vw, 19px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-text-primary);
+}
+
+/* the bar: History, Restart, End, Pause, always in that order */
+.svc-bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px calc(16px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.svc-bar-inner {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-light);
+  box-shadow: 0 16px 40px -12px var(--color-shadow), inset 0 1px 0 var(--color-edge);
+}
+
+button.svc-action {
+  flex: 1;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+button.svc-action:hover:not(:disabled) { background: var(--color-bg-hover); }
+
+button.svc-primary {
+  flex: 1.3;
+  font-weight: 700;
+  background: var(--color-accent-color);
+  color: var(--color-on-accent);
+}
+
+button.svc-primary:hover:not(:disabled) { background: var(--color-accent-hover); }
+
+/* saved sessions, in the panel the History button opens */
+.svc-sessions { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 4px; }
+
+.svc-session {
+  padding: 11px 13px;
+  border-radius: var(--radius-control);
+  background: var(--color-bg-secondary);
+}
+
+.svc-session-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.svc-session-sub { margin-top: 3px; font-size: 12px; color: var(--color-text-secondary); }
+
+@media (max-width: 379px) {
+  button.svc-action { padding: 10px 6px; font-size: 12px; }
 }
