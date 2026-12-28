@@ -146,3 +146,13 @@ export function Download({ size = 18 }: Props) {
     </svg>
   );
 }
+
+export function Restart({ size = 18 }: Props) {
+  return (
+    <svg {...base(size)}>
+      <path d="M4.2 9.2A8 8 0 0 1 19 11" />
+      <path d="M19.8 14.8A8 8 0 0 1 5 13" />
+      <path d="M4.2 5v4.4h4.4M19.8 19v-4.4h-4.4" />
+    </svg>
+  );
+}

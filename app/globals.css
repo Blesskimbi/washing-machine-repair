@@ -1502,3 +1502,219 @@ button.mini-round:hover:not(:disabled) { background: var(--color-accent-hover); 
   .result-mark { border: 1px solid #000; }
   .result-title { color: #000; }
 }
+
+/* ---------------------------------------------------------------
+   /timer - the standalone service timer.
+
+   The layout follows the attached design exactly; every colour is a
+   project token, so the screen follows light and dark like the rest of
+   the app. Everything here is prefixed svc- and used by that page only.
+   --------------------------------------------------------------- */
+.svc-stage {
+  max-width: none;
+  width: 100%;
+  min-height: calc(100dvh - 32px);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 16px;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+.svc-centre {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(28px, 6vh, 56px);
+}
+
+/* the dial */
+.svc-dial {
+  position: relative;
+  width: min(72vw, 46vh, 340px);
+  aspect-ratio: 1;
+}
+
+.svc-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.svc-bezel {
+  fill: var(--color-bg-card);
+  stroke: var(--color-border-light);
+  stroke-width: 1;
+}
+
+.svc-face {
+  fill: var(--color-bg-surface);
+  stroke: var(--color-border-light);
+  stroke-width: 1;
+}
+
+.svc-tick {
+  stroke: var(--color-text-muted);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+/* every fifth tick reaches further in and takes the sweep's colour */
+.svc-tick-long {
+  stroke: var(--color-accent-color);
+  stroke-width: 2.6;
+  opacity: 0.55;
+}
+
+.svc-track {
+  fill: none;
+  stroke: var(--color-border-light);
+  stroke-width: 4;
+}
+
+.svc-sweep {
+  fill: none;
+  stroke: var(--color-accent-color);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.55;
+  transition: opacity 0.35s ease;
+}
+
+.svc-knob { fill: var(--color-accent-color); opacity: 0.55; transition: opacity 0.35s ease; }
+
+.svc-knob-halo { fill: var(--color-accent-color); opacity: 0.1; }
+
+/* the sweep comes up to full strength while the clock is running */
+.is-running .svc-sweep,
+.is-running .svc-knob { opacity: 1; }
+.is-running .svc-tick-long { opacity: 0.8; }
+
+/* the readout sits in the middle of the face */
+.svc-readout {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.svc-caption {
+  font-size: clamp(10px, 1.4vw, 12px);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--color-text-dim);
+  /* a number then a Latin word: keep the digits leading, as designed,
+     instead of letting the RTL page reorder them */
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.svc-clock {
+  font-size: clamp(34px, 9vw, 54px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  color: var(--color-text-primary);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* the rate on the reading side, the billing unit opposite */
+.svc-stats {
+  display: flex;
+  justify-content: center;
+  gap: clamp(48px, 18vw, 180px);
+  margin: 0;
+}
+
+.svc-stats > div { display: grid; gap: 4px; text-align: center; }
+
+.svc-stats dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-dim);
+}
+
+.svc-stats dd {
+  margin: 0;
+  font-size: clamp(15px, 2.2vw, 19px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-text-primary);
+}
+
+/* the bar: History, Restart, End, Pause, always in that order */
+.svc-bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px calc(16px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.svc-bar-inner {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-light);
+  box-shadow: 0 16px 40px -12px var(--color-shadow), inset 0 1px 0 var(--color-edge);
+}
+
+button.svc-action {
+  flex: 1;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+button.svc-action:hover:not(:disabled) { background: var(--color-bg-hover); }
+
+button.svc-primary {
+  flex: 1.3;
+  font-weight: 700;
+  background: var(--color-accent-color);
+  color: var(--color-on-accent);
+}
+
+button.svc-primary:hover:not(:disabled) { background: var(--color-accent-hover); }
+
+/* saved sessions, in the panel the History button opens */
+.svc-sessions { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 4px; }
+
+.svc-session {
+  padding: 11px 13px;
+  border-radius: var(--radius-control);
+  background: var(--color-bg-secondary);
+}
+
+.svc-session-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.svc-session-sub { margin-top: 3px; font-size: 12px; color: var(--color-text-secondary); }
+
+@media (max-width: 379px) {
+  button.svc-action { padding: 10px 6px; font-size: 12px; }
+}

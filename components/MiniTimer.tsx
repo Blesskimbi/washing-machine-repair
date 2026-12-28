@@ -19,7 +19,10 @@ export default function MiniTimer() {
   const { job, loaded, running, worked } = timer;
   const t = text[job.lang];
 
-  if (!loaded || job.phase !== "work" || pathname === "/") return null;
+  // /timer runs its own clock and its own bottom bar; a second floating
+  // pill there would sit on top of it.
+  if (!loaded || job.phase !== "work" || pathname === "/" || pathname === "/timer")
+    return null;
 
   const terms = termsInForce(job);
   const bill = buildBill(terms, worked, job.parts);
