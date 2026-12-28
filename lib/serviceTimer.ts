@@ -59,9 +59,14 @@ export type ClockState = {
   stretches: Stretch[];
   /** set once the session is ended and saved */
   endedAt: number;
+  /** Frozen when the clock first starts. The currency follows the
+   *  language, but only until work begins: after that, switching
+   *  language changes the words and leaves the money alone. Null while
+   *  the clock has never run. */
+  currency: Currency | null;
 };
 
-export const idleClock: ClockState = { stretches: [], endedAt: 0 };
+export const idleClock: ClockState = { stretches: [], endedAt: 0, currency: null };
 
 export const workedMs = (c: ClockState, now: number) =>
   c.stretches.reduce((sum, s) => sum + Math.max(0, (s.endedAt || now) - s.startedAt), 0);
@@ -73,8 +78,16 @@ export const hasStarted = (c: ClockState) => c.stretches.length > 0;
 
 export const startedAt = (c: ClockState) => c.stretches[0]?.startedAt ?? 0;
 
-export const start = (c: ClockState, at: number): ClockState =>
-  isRunning(c) ? c : { ...c, stretches: [...c.stretches, { startedAt: at, endedAt: 0 }] };
+/** `currency` is only taken on the very first start; a resume keeps
+ *  whatever the session has been billing in all along. */
+export const start = (c: ClockState, at: number, currency: Currency): ClockState =>
+  isRunning(c)
+    ? c
+    : {
+        ...c,
+        stretches: [...c.stretches, { startedAt: at, endedAt: 0 }],
+        currency: c.currency ?? currency,
+      };
 
 export const pause = (c: ClockState, at: number): ClockState => ({
   ...c,

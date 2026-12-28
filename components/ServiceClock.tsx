@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { amount } from "@/lib/bill";
 import { durationPhrase, dayDate } from "@/lib/billing";
+import { currencyFor, type Currency } from "@/lib/job";
 import { serviceText, type ServiceLang } from "@/lib/serviceText";
 import {
   dialProgress,
@@ -26,10 +27,25 @@ import Sheet from "./Sheet";
 import { History, Pause, Play, Restart, Stop } from "./icons";
 import { useTheme } from "./useTheme";
 
-const KEY = "hwServiceTimer.v1";
+// The stored shape gained the session's currency, so a store written by
+// the earlier build is ignored rather than read as if it had one.
+const KEY = "hwServiceTimer.v2";
 const LANG_KEY = "hwServiceLang";
 
-type Props = Partial<Pricing> & { lang?: ServiceLang };
+/** Each currency keeps its own figure. Nothing is ever converted between
+ *  them and no exchange rate exists anywhere here: Persian bills 500,000
+ *  an hour in toman, English bills $20 an hour, and a toman amount is
+ *  never relabelled as dollars. */
+export type Rates = Record<Currency, number>;
+
+const DEFAULT_RATES: Rates = { IRR: 500_000, USD: 20 };
+
+type Props = {
+  rates?: Rates;
+  ratePer?: Pricing["ratePer"];
+  billingUnit?: Pricing["billingUnit"];
+  lang?: ServiceLang;
+};
 
 /** The timer screen: a dial, the rate and the billing unit beneath it,
  *  and four controls along the bottom. Nothing else.
@@ -37,14 +53,11 @@ type Props = Partial<Pricing> & { lang?: ServiceLang };
  *  The rate travels with the period it was quoted in, and that is kept
  *  apart from how often it is charged - see lib/serviceTimer.ts. */
 export default function ServiceClock({
-  rate = 500_000,
+  rates = DEFAULT_RATES,
   ratePer = "hour",
   billingUnit = "minute",
-  currency = "IRR",
   lang: initialLang = "fa",
 }: Props) {
-  const pricing: Pricing = { rate, ratePer, billingUnit, currency };
-
   // The design has no theme control, but the page still honours the
   // choice made elsewhere in the app; useTheme applies it on mount.
   useTheme();
@@ -58,6 +71,13 @@ export default function ServiceClock({
   const [ask, setAsk] = useState<"restart" | "end" | null>(null);
 
   const t = serviceText[lang];
+
+  // The currency follows the language, but only until the clock starts;
+  // from then on the session keeps the one it has been billing in, so
+  // switching language mid-job changes the words and not the money.
+  const currency = clock.currency ?? currencyFor(lang);
+  const rate = rates[currency];
+  const pricing: Pricing = { rate, ratePer, billingUnit, currency };
 
   // Restore after mount, so the server and the first client paint agree.
   useEffect(() => {
@@ -99,7 +119,7 @@ export default function ServiceClock({
   const toggle = () => {
     const at = Date.now();
     setNow(at);
-    setClock((c) => (isRunning(c) ? pause(c, at) : start(c, at)));
+    setClock((c) => (isRunning(c) ? pause(c, at) : start(c, at, currency)));
   };
 
   const doRestart = () => {
