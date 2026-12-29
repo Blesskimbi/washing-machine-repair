@@ -157,10 +157,7 @@
     --color-gold-500: var(--d-gold-500);
     --color-gold-300: var(--d-gold-300);
     --color-gold-glow: var(--d-gold-glow);
-    --color-gold-500: var(--d-gold-500);
-  --color-gold-300: var(--d-gold-300);
-  --color-gold-glow: var(--d-gold-glow);
-  --color-ig-scrim: var(--d-ig-scrim);
+    --color-ig-scrim: var(--d-ig-scrim);
     --color-glass: var(--d-glass);
     --color-edge: var(--d-edge);
     --glow-on: var(--d-glow-on);
@@ -197,6 +194,9 @@
   --color-blue-100: var(--d-blue-100);
   --color-blue-500: var(--d-blue-500);
   --color-blue-800: var(--d-blue-800);
+  --color-gold-500: var(--d-gold-500);
+  --color-gold-300: var(--d-gold-300);
+  --color-gold-glow: var(--d-gold-glow);
   --color-ig-scrim: var(--d-ig-scrim);
   --color-glass: var(--d-glass);
   --color-edge: var(--d-edge);
@@ -1652,19 +1652,28 @@ button.svc-lang {
   text-align: center;
 }
 
-.svc-caption {
-  font-size: clamp(10px, 1.4vw, 12px);
+/* the money, where the seconds caption used to be: the headline of the
+   face, with the clock under it */
+.svc-price {
+  font-size: clamp(17px, 2.6vw, 23px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--color-gold-500);
+}
+
+/* what the money was built from, so a figure of nothing explains itself */
+.svc-note {
+  font-size: clamp(10px, 1.3vw, 12px);
   font-weight: 600;
-  letter-spacing: 0.18em;
+  line-height: 1.4;
   color: var(--color-text-dim);
-  /* a number then a Latin word: keep the digits leading, as designed,
-     instead of letting the RTL page reorder them */
-  direction: ltr;
-  unicode-bidi: isolate;
+  max-width: 11em;
+  text-wrap: balance;
 }
 
 .svc-clock {
-  font-size: clamp(34px, 9vw, 54px);
+  font-size: clamp(28px, 7.4vw, 44px);
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: 0.02em;

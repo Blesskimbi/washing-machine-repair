@@ -16,7 +16,17 @@ export const serviceText = {
       minute: "هر دقیقه",
       second: "هر ثانیه",
     } as Record<Unit, string>,
-    sec: "SEC",
+    /** what the price is built from, under the clock */
+    billed: {
+      hour: "ساعت محاسبه‌شده",
+      minute: "دقیقه محاسبه‌شده",
+      second: "ثانیه محاسبه‌شده",
+    } as Record<Unit, string>,
+    notYet: {
+      hour: "هنوز ساعتی کامل نشده",
+      minute: "هنوز دقیقه‌ای کامل نشده",
+      second: "هنوز ثانیه‌ای کامل نشده",
+    } as Record<Unit, string>,
 
     history: "تاریخچه",
     restart: "شروع دوباره",
@@ -56,7 +66,16 @@ export const serviceText = {
       minute: "Every minute",
       second: "Every second",
     } as Record<Unit, string>,
-    sec: "SEC",
+    billed: {
+      hour: "hours billed",
+      minute: "minutes billed",
+      second: "seconds billed",
+    } as Record<Unit, string>,
+    notYet: {
+      hour: "no full hour yet",
+      minute: "no full minute yet",
+      second: "no full second yet",
+    } as Record<Unit, string>,
 
     history: "History",
     restart: "Restart",

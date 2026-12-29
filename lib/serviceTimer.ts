@@ -147,10 +147,14 @@ export function readout(ms: number) {
     : `${pad(total / 60)}:${pad(total % 60)}`;
 }
 
-/** The ring turns once a minute, so the caption counts the seconds of the
- *  turn the hand is on - 0 to 59, matching the dial rather than drifting
- *  away from it as the hours add up. */
-export const dialSeconds = (ms: number) => Math.floor(Math.max(0, ms) / 1000) % 60;
+/** 0 to 1 across the current hour: one full turn of the ring.
+ *
+ *  The sixty ticks are MINUTES, not seconds. Fifteen minutes of work puts
+ *  the hand a quarter of the way round, thirty minutes half way, and an
+ *  hour closes the circle. Tying it to the minute instead made a
+ *  fifteen-second job look like a quarter of an hour's work. */
+export const dialProgress = (ms: number) => (Math.max(0, ms) % UNIT_MS.hour) / UNIT_MS.hour;
 
-/** 0 to 1 across the current minute: one full turn of the ring. */
-export const dialProgress = (ms: number) => (Math.max(0, ms) % UNIT_MS.minute) / UNIT_MS.minute;
+/** Minutes into the turn the hand is on, 0 to 59: what the dial is
+ *  actually showing, as opposed to the total elapsed. */
+export const dialMinutes = (ms: number) => Math.floor(Math.max(0, ms) / UNIT_MS.minute) % 60;
