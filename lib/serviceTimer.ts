@@ -96,6 +96,16 @@ export const pause = (c: ClockState, at: number): ClockState => ({
 
 export const restart = (): ClockState => idleClock;
 
+/** Demo helper: slide the whole clock back, so worked time grows by
+ *  exactly `ms` and the stretches keep their order and their gaps. */
+export const bump = (c: ClockState, ms: number): ClockState => ({
+  ...c,
+  stretches: c.stretches.map((s) => ({
+    startedAt: s.startedAt - ms,
+    endedAt: s.endedAt ? s.endedAt - ms : 0,
+  })),
+});
+
 export const end = (c: ClockState, at: number): ClockState => ({
   ...pause(c, at),
   endedAt: at,

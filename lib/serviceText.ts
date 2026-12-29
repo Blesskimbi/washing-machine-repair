@@ -28,6 +28,7 @@ export const serviceText = {
       second: "هنوز ثانیه‌ای کامل نشده",
     } as Record<Unit, string>,
 
+    demoAdd: "نمایش: ۱۵ دقیقه اضافه کن",
     history: "تاریخچه",
     restart: "شروع دوباره",
     end: "پایان",
@@ -77,6 +78,7 @@ export const serviceText = {
       second: "no full second yet",
     } as Record<Unit, string>,
 
+    demoAdd: "Demo: add 15 minutes",
     history: "History",
     restart: "Restart",
     end: "End",

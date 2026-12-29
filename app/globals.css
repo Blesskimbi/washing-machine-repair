@@ -1777,3 +1777,21 @@ button.svc-primary:hover:not(:disabled) { background: var(--color-accent-hover);
 @media (max-width: 379px) {
   button.svc-action { padding: 10px 6px; font-size: 12px; }
 }
+
+/* demo only: jumps the clock on so a quarter-turn can be shown without
+   waiting a quarter of an hour */
+button.svc-demo {
+  min-height: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border-color: var(--color-border-color);
+  background: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+button.svc-demo:hover:not(:disabled) {
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+}
