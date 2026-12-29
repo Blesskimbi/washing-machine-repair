@@ -5,8 +5,9 @@ import { durationPhrase, dayDate } from "@/lib/billing";
 import { currencyFor, type Currency } from "@/lib/job";
 import { serviceText, type ServiceLang } from "@/lib/serviceText";
 import {
+  billedUnits,
   dialProgress,
-  dialSeconds,
+  earned,
   end,
   hasStarted,
   idleClock,
@@ -116,6 +117,15 @@ export default function ServiceClock({
 
   const worked = workedMs(clock, now);
 
+  // What the work has come to so far, live. Charged by completed billing
+  // units, so it holds at zero until the first unit closes and then steps
+  // up - the line under the clock says which it is.
+  const units = billedUnits(worked, billingUnit);
+  const price = amount(earned(worked, pricing), currency, lang);
+  const unitsNote = units
+    ? `${units.toLocaleString(lang === "fa" ? "fa-IR" : "en-US")} ${t.billed[billingUnit]}`
+    : t.notYet[billingUnit];
+
   const toggle = () => {
     const at = Date.now();
     setNow(at);
@@ -154,8 +164,9 @@ export default function ServiceClock({
       <div className="svc-centre">
         <ServiceDial
           progress={dialProgress(worked)}
-          caption={`${dialSeconds(worked)} ${t.sec}`}
+          price={price}
           readout={readout(worked)}
+          note={unitsNote}
           running={running}
         />
 

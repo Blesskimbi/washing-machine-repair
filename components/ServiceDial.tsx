@@ -1,5 +1,5 @@
-/* The dial: a machined bezel, a ring of 60 ticks, a gold sweep that turns
- * once a minute, and a knob at its leading edge.
+/* The dial: a machined bezel, a ring of 60 minute ticks, a gold sweep
+ * that turns once an hour, and a knob at its leading edge.
  *
  * The depth is built in SVG rather than faked with flat shapes: a light
  * source at the top left runs through the bezel's gradient, the face's
@@ -20,16 +20,18 @@ const ARC_LENGTH = 2 * Math.PI * ARC_R;
 const TICKS = Array.from({ length: 60 }, (_, i) => i);
 
 type Props = {
-  /** 0 to 1 across the current minute */
+  /** 0 to 1 across the current hour */
   progress: number;
-  /** the small caption above the readout, e.g. "18 SEC" */
-  caption: string;
+  /** the money earned so far - the face's headline, above the clock */
+  price: string;
   readout: string;
+  /** what the price is built from, e.g. "15 minutes billed" */
+  note: string;
   /** brings the sweep and its glow up to full while the clock runs */
   running: boolean;
 };
 
-export default function ServiceDial({ progress, caption, readout, running }: Props) {
+export default function ServiceDial({ progress, price, readout, note, running }: Props) {
   const turned = Math.min(1, Math.max(0, progress));
   const angle = (turned * 360 - 90) * (Math.PI / 180);
   const knobX = CENTRE + ARC_R * Math.cos(angle);
@@ -136,11 +138,15 @@ export default function ServiceDial({ progress, caption, readout, running }: Pro
         <circle className="svc-knob-lit" cx={knobX - 1.1} cy={knobY - 1.3} r="1.5" />
       </svg>
 
+      {/* The money leads, the clock sits under it, and the line beneath
+          says what the money was built from - so a figure of nothing
+          reads as "no whole unit yet" rather than "this is broken". */}
       <div className="svc-readout">
-        <div className="svc-caption">{caption}</div>
+        <div className="svc-price num">{price}</div>
         <div className="svc-clock num" role="timer" aria-live="off">
           {readout}
         </div>
+        <div className="svc-note">{note}</div>
       </div>
     </div>
   );
