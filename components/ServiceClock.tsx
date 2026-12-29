@@ -14,6 +14,7 @@ import {
   isRunning,
   pause,
   readout,
+  bump,
   restart,
   start,
   toSession,
@@ -73,10 +74,11 @@ export default function ServiceClock({
 
   const t = serviceText[lang];
 
-  // The currency follows the language, but only until the clock starts;
-  // from then on the session keeps the one it has been billing in, so
-  // switching language mid-job changes the words and not the money.
-  const currency = clock.currency ?? currencyFor(lang);
+  // The currency follows the language, always: English prices in dollars
+  // and Persian in toman, live, even mid-session. Each currency keeps its
+  // own rate and nothing is converted between them - a saved session
+  // still records the one it was actually earned in.
+  const currency = currencyFor(lang);
   const rate = rates[currency];
   const pricing: Pricing = { rate, ratePer, billingUnit, currency };
 
@@ -147,6 +149,14 @@ export default function ServiceClock({
 
   const earnedNow = () => toSession(clock, pricing, Date.now()).earned;
 
+  /** Demo only: slides the clock back so the worked time jumps forward,
+   *  which is how a quarter-turn and its price can be seen without
+   *  sitting through fifteen real minutes. */
+  const addFifteen = () => {
+    setClock((c) => bump(c, 15 * 60_000));
+    setNow(Date.now());
+  };
+
   return (
     /* The screen carries its own direction, so the toggle turns the whole
        layout round rather than inheriting the rest of the app's. */
@@ -183,6 +193,12 @@ export default function ServiceClock({
             <dd>{t.unitEvery[billingUnit]}</dd>
           </div>
         </dl>
+
+        {hasStarted(clock) && (
+          <button className="svc-demo" onClick={addFifteen}>
+            {t.demoAdd}
+          </button>
+        )}
       </div>
 
       {/* History, Restart, End, Pause - that order in both languages, so
