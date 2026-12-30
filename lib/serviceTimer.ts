@@ -115,82 +115,32 @@ export const end = (c: ClockState, at: number): ClockState => ({
    Saved sessions, for the history panel.
    --------------------------------------------------------------- */
 
+/** Everything the history card shows is stored, rather than worked out
+ *  again later: a session saved by an older build simply lacks a field,
+ *  and the card shows a dash for it. */
 export type SavedSession = {
   id: string;
   startedAt: number;
   endedAt: number;
+  /** time actually worked */
   worked: number;
+  /** time between starting and ending that was not worked */
+  paused: number;
   units: number;
   earned: number;
-  /** one-way: a session is settled and stays settled */
+  /** a new session is always unpaid */
   paid: boolean;
 } & Pricing;
 
-/** Sessions are filed under an order. One stays open and collects every
- *  session that follows it; it closes when all of them are paid, and the
- *  next session after that opens a new one. */
-export type Order = {
-  id: string;
-  openedAt: number;
-  /** 0 while unpaid work remains */
-  closedAt: number;
-  sessions: SavedSession[];
-};
-
-/** Numbered from 1024, the way the invoice side numbers its own. */
-export const FIRST_ORDER_NO = 1024;
-
-export const openOrder = (orders: Order[]) =>
-  orders.find((o) => !o.closedAt) ?? null;
-
-/** What the modal shows: the open order, else the newest closed one. */
-export const shownOrder = (orders: Order[]): Order | null =>
-  openOrder(orders) ??
-  orders.reduce<Order | null>(
-    (newest, o) => (!newest || o.closedAt >= newest.closedAt ? o : newest),
-    null
-  );
-
-/** File a finished session, minting an order if none is open. */
-export function fileSession(orders: Order[], session: SavedSession): Order[] {
-  const open = openOrder(orders);
-  if (open) {
-    return orders.map((o) =>
-      o === open ? { ...o, sessions: [...o.sessions, session] } : o
-    );
-  }
-  return [
-    ...orders,
-    {
-      id: `HW-${FIRST_ORDER_NO + orders.length}`,
-      openedAt: session.endedAt,
-      closedAt: 0,
-      sessions: [session],
-    },
-  ];
-}
-
-/** One-way, and it closes the order once nothing unpaid is left. */
-export function markSessionPaid(orders: Order[], id: string, at: number): Order[] {
-  return orders.map((o) => {
-    if (!o.sessions.some((s) => s.id === id && !s.paid)) return o;
-    const sessions = o.sessions.map((s) => (s.id === id ? { ...s, paid: true } : s));
-    return { ...o, sessions, closedAt: sessions.every((s) => s.paid) ? at : o.closedAt };
-  });
-}
-
-/** Time between starting and ending that was not worked: the pauses.
- *  Derived, so nothing extra has to be stored. */
-export const pausedMs = (s: SavedSession) =>
-  Math.max(0, s.endedAt - s.startedAt - s.worked);
-
 export const toSession = (c: ClockState, p: Pricing, at: number): SavedSession => {
   const worked = workedMs(c, at);
+  const began = startedAt(c) || at;
   return {
     id: `${at}`,
-    startedAt: startedAt(c) || at,
+    startedAt: began,
     endedAt: at,
     worked,
+    paused: Math.max(0, at - began - worked),
     units: billedUnits(worked, p.billingUnit),
     earned: earned(worked, p),
     paid: false,

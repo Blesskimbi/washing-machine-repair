@@ -1806,15 +1806,47 @@ button.svc-demo:hover:not(:disabled) {
    as well as the dark the design was drawn in.
    --------------------------------------------------------------- */
 /* the design is a wide panel, not the app's usual narrow sheet */
-.scrim:has(.th) .sheet { max-width: 760px; }
+.scrim:has(.th) .sheet { max-width: 904px; }
+
+/* and the whole screen on a phone, where a bottom sheet would crop it */
+@media (max-width: 479px) {
+  .scrim:has(.th) { align-items: stretch; padding: 0; }
+
+  .scrim:has(.th) .sheet {
+    min-height: 100dvh;
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .scrim:has(.th) .th { flex: 1; min-height: 0; }
+}
 
 .th { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 
+/* the toggle sits on the reading-start side, the close button opposite */
+.th-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+button.th-close {
+  min-height: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text-dim);
+}
+
+button.th-close:hover:not(:disabled) {
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+}
+
 /* Unpaid on the left, Paid on the right, in both directions */
 .th-tabs {
-  /* flex-start on a column: the right in Persian, the left in English,
-     which is where the design puts it and where its mirror belongs */
-  align-self: flex-start;
   display: inline-flex;
   gap: 2px;
   padding: 3px;
@@ -1843,7 +1875,7 @@ button.svc-demo:hover:not(:disabled) {
 
 .th-title { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
 
-.th-sub { margin-top: 2px; font-size: 12px; color: var(--color-text-dim); }
+.th-sub { margin-top: 3px; font-size: 11px; color: var(--color-text-dim); }
 
 .th-section {
   font-size: 13px;
@@ -1864,7 +1896,7 @@ button.svc-demo:hover:not(:disabled) {
 .th-figures > div { display: grid; gap: 2px; }
 
 .th-figures strong {
-  font-size: clamp(17px, 2.4vw, 22px);
+  font-size: 26px;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -1885,16 +1917,19 @@ button.svc-demo:hover:not(:disabled) {
 }
 
 .th-card {
-  padding: 13px 14px;
+  padding: 12px 16px;
   border-radius: var(--radius-control);
-  background: var(--color-bg-surface);
+  /* the design's band is a point darker than the panel, not lighter:
+     recessed rather than raised */
+  background: var(--color-bg-secondary);
 }
 
 /* two label-and-value pairs, then the date */
 .th-grid {
   display: grid;
   grid-template-columns: 1fr 1fr auto;
-  gap: 7px 16px;
+  /* the design sets the two rows well apart, not stacked tight */
+  gap: 17px 16px;
   align-items: baseline;
 }
 
@@ -1906,6 +1941,8 @@ button.svc-demo:hover:not(:disabled) {
   font-size: 13px;
 }
 
+.th-summary { padding: 2px 0; }
+
 .th-cell span:last-child { font-weight: 600; }
 
 .th-date { font-size: 12px; color: var(--color-text-dim); white-space: nowrap; }
@@ -1915,8 +1952,8 @@ button.svc-demo:hover:not(:disabled) {
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 11px;
-  padding-top: 11px;
+  margin-top: 14px;
+  padding-top: 13px;
   border-top: 1px solid var(--color-border-light);
 }
 

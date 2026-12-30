@@ -8,8 +8,6 @@ import {
   dialProgress,
   earned,
   end,
-  fileSession,
-  markSessionPaid,
   hasStarted,
   idleClock,
   isRunning,
@@ -21,8 +19,8 @@ import {
   toSession,
   workedMs,
   type ClockState,
-  type Order,
   type Pricing,
+  type SavedSession,
 } from "@/lib/serviceTimer";
 import ConfirmSheet from "./ConfirmSheet";
 import ServiceDial from "./ServiceDial";
@@ -32,9 +30,7 @@ import { useTheme } from "./useTheme";
 
 // The stored shape gained the session's currency, so a store written by
 // the earlier build is ignored rather than read as if it had one.
-// Sessions are filed under orders now, and carry a paid flag, so a store
-// written by the earlier build is ignored rather than half-read.
-const KEY = "hwServiceTimer.v3";
+const KEY = "hwServiceTimer.v4";
 const LANG_KEY = "hwServiceLang";
 
 /** Each currency keeps its own figure. Nothing is ever converted between
@@ -46,6 +42,8 @@ export type Rates = Record<Currency, number>;
 const DEFAULT_RATES: Rates = { IRR: 500_000, USD: 20 };
 
 type Props = {
+  /** the order these sessions belong to, shown in the history */
+  orderNo?: string;
   rates?: Rates;
   ratePer?: Pricing["ratePer"];
   billingUnit?: Pricing["billingUnit"];
@@ -58,6 +56,7 @@ type Props = {
  *  The rate travels with the period it was quoted in, and that is kept
  *  apart from how often it is charged - see lib/serviceTimer.ts. */
 export default function ServiceClock({
+  orderNo = "HW-1024",
   rates = DEFAULT_RATES,
   ratePer = "hour",
   billingUnit = "minute",
@@ -69,7 +68,7 @@ export default function ServiceClock({
 
   const [lang, setLang] = useState<ServiceLang>(initialLang);
   const [clock, setClock] = useState<ClockState>(idleClock);
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [sessions, setSessions] = useState<SavedSession[]>([]);
   const [now, setNow] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const [panel, setPanel] = useState(false);
@@ -90,9 +89,18 @@ export default function ServiceClock({
     try {
       const saved = localStorage.getItem(KEY);
       if (saved) {
-        const parsed = JSON.parse(saved) as { clock?: ClockState; orders?: Order[] };
+        const parsed = JSON.parse(saved) as {
+          clock?: ClockState;
+          sessions?: SavedSession[];
+          /** what the previous build wrote: sessions grouped under orders */
+          orders?: { sessions: SavedSession[] }[];
+        };
         if (Array.isArray(parsed?.clock?.stretches)) setClock(parsed.clock);
-        if (Array.isArray(parsed?.orders)) setOrders(parsed.orders);
+        // read either shape, so sessions saved before are not lost; any
+        // field they lack simply shows as a dash
+        if (Array.isArray(parsed?.sessions)) setSessions(parsed.sessions);
+        else if (Array.isArray(parsed?.orders))
+          setSessions(parsed.orders.flatMap((o) => o.sessions ?? []));
       }
       const savedLang = localStorage.getItem(LANG_KEY);
       if (savedLang === "fa" || savedLang === "en") setLang(savedLang);
@@ -104,10 +112,10 @@ export default function ServiceClock({
   useEffect(() => {
     if (!loaded) return;
     try {
-      localStorage.setItem(KEY, JSON.stringify({ clock, orders }));
+      localStorage.setItem(KEY, JSON.stringify({ clock, sessions }));
       localStorage.setItem(LANG_KEY, lang);
     } catch {}
-  }, [clock, orders, lang, loaded]);
+  }, [clock, sessions, lang, loaded]);
 
   const running = isRunning(clock);
 
@@ -142,7 +150,7 @@ export default function ServiceClock({
 
   const doEnd = () => {
     const at = Date.now();
-    setOrders((o) => fileSession(o, toSession(clock, pricing, at)));
+    setSessions((list) => [...list, toSession(clock, pricing, at)]);
     setClock((c) => end(c, at));
     setAsk(null);
   };
@@ -243,8 +251,8 @@ export default function ServiceClock({
         <TimerHistory
           t={t}
           lang={lang}
-          orders={orders}
-          onMarkPaid={(id) => setOrders((o) => markSessionPaid(o, id, Date.now()))}
+          sessions={sessions}
+          orderNo={orderNo}
           onClose={() => setPanel(false)}
         />
       )}
