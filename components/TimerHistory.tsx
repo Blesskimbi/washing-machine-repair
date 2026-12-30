@@ -41,21 +41,21 @@ export default function TimerHistory({ t, lang, sessions, orderNo, onClose }: Pr
     <Sheet label={t.historyTitle} onClose={onClose}>
       <div className="th" dir="rtl">
         <div className="th-bar">
-          {/* Unpaid left, Paid right, in English as drawn */}
+          {/* Paid first, then Unpaid, in English as drawn */}
           <div className="th-tabs" dir="ltr" role="group" aria-label={t.historyTitle}>
-            <button
-              className={tab === "unpaid" ? "on" : ""}
-              aria-pressed={tab === "unpaid"}
-              onClick={() => setTab("unpaid")}
-            >
-              Unpaid
-            </button>
             <button
               className={tab === "paid" ? "on" : ""}
               aria-pressed={tab === "paid"}
               onClick={() => setTab("paid")}
             >
               Paid
+            </button>
+            <button
+              className={tab === "unpaid" ? "on" : ""}
+              aria-pressed={tab === "unpaid"}
+              onClick={() => setTab("unpaid")}
+            >
+              Unpaid
             </button>
           </div>
 
