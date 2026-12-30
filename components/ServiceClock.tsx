@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
 import { amount } from "@/lib/bill";
-import { durationPhrase, dayDate } from "@/lib/billing";
 import { currencyFor, type Currency } from "@/lib/job";
 import { serviceText, type ServiceLang } from "@/lib/serviceText";
 import {
@@ -9,6 +8,8 @@ import {
   dialProgress,
   earned,
   end,
+  fileSession,
+  markSessionPaid,
   hasStarted,
   idleClock,
   isRunning,
@@ -20,18 +21,20 @@ import {
   toSession,
   workedMs,
   type ClockState,
+  type Order,
   type Pricing,
-  type SavedSession,
 } from "@/lib/serviceTimer";
 import ConfirmSheet from "./ConfirmSheet";
 import ServiceDial from "./ServiceDial";
-import Sheet from "./Sheet";
+import TimerHistory from "./TimerHistory";
 import { History, Pause, Play, Restart, Stop } from "./icons";
 import { useTheme } from "./useTheme";
 
 // The stored shape gained the session's currency, so a store written by
 // the earlier build is ignored rather than read as if it had one.
-const KEY = "hwServiceTimer.v2";
+// Sessions are filed under orders now, and carry a paid flag, so a store
+// written by the earlier build is ignored rather than half-read.
+const KEY = "hwServiceTimer.v3";
 const LANG_KEY = "hwServiceLang";
 
 /** Each currency keeps its own figure. Nothing is ever converted between
@@ -66,7 +69,7 @@ export default function ServiceClock({
 
   const [lang, setLang] = useState<ServiceLang>(initialLang);
   const [clock, setClock] = useState<ClockState>(idleClock);
-  const [sessions, setSessions] = useState<SavedSession[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
   const [now, setNow] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const [panel, setPanel] = useState(false);
@@ -87,12 +90,9 @@ export default function ServiceClock({
     try {
       const saved = localStorage.getItem(KEY);
       if (saved) {
-        const parsed = JSON.parse(saved) as {
-          clock?: ClockState;
-          sessions?: SavedSession[];
-        };
+        const parsed = JSON.parse(saved) as { clock?: ClockState; orders?: Order[] };
         if (Array.isArray(parsed?.clock?.stretches)) setClock(parsed.clock);
-        if (Array.isArray(parsed?.sessions)) setSessions(parsed.sessions);
+        if (Array.isArray(parsed?.orders)) setOrders(parsed.orders);
       }
       const savedLang = localStorage.getItem(LANG_KEY);
       if (savedLang === "fa" || savedLang === "en") setLang(savedLang);
@@ -104,10 +104,10 @@ export default function ServiceClock({
   useEffect(() => {
     if (!loaded) return;
     try {
-      localStorage.setItem(KEY, JSON.stringify({ clock, sessions }));
+      localStorage.setItem(KEY, JSON.stringify({ clock, orders }));
       localStorage.setItem(LANG_KEY, lang);
     } catch {}
-  }, [clock, sessions, lang, loaded]);
+  }, [clock, orders, lang, loaded]);
 
   const running = isRunning(clock);
 
@@ -142,7 +142,7 @@ export default function ServiceClock({
 
   const doEnd = () => {
     const at = Date.now();
-    setSessions((s) => [...s, toSession(clock, pricing, at)]);
+    setOrders((o) => fileSession(o, toSession(clock, pricing, at)));
     setClock((c) => end(c, at));
     setAsk(null);
   };
@@ -240,38 +240,13 @@ export default function ServiceClock({
       </nav>
 
       {panel && (
-        <Sheet label={t.historyTitle} onClose={() => setPanel(false)}>
-          <div dir={t.dir}>
-            <h2>{t.historyTitle}</h2>
-
-            {!sessions.length ? (
-              <p className="empty">{t.historyEmpty}</p>
-            ) : (
-              <ul className="svc-sessions">
-                {[...sessions].reverse().map((s) => (
-                  <li key={s.id} className="svc-session">
-                    <div className="svc-session-row">
-                      <span className="num">{dayDate(s.endedAt, lang)}</span>
-                      <strong className="num">
-                        {amount(s.earned, s.currency, lang)}
-                      </strong>
-                    </div>
-                    <div className="svc-session-row svc-session-sub">
-                      <span>{t.worked}</span>
-                      <span className="num">{durationPhrase(s.worked, lang)}</span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            <div className="actions" style={{ marginTop: 16 }}>
-              <button className="ghost" data-autofocus onClick={() => setPanel(false)}>
-                {t.close}
-              </button>
-            </div>
-          </div>
-        </Sheet>
+        <TimerHistory
+          t={t}
+          lang={lang}
+          orders={orders}
+          onMarkPaid={(id) => setOrders((o) => markSessionPaid(o, id, Date.now()))}
+          onClose={() => setPanel(false)}
+        />
       )}
 
       {ask === "restart" && (

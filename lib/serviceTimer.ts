@@ -122,7 +122,67 @@ export type SavedSession = {
   worked: number;
   units: number;
   earned: number;
+  /** one-way: a session is settled and stays settled */
+  paid: boolean;
 } & Pricing;
+
+/** Sessions are filed under an order. One stays open and collects every
+ *  session that follows it; it closes when all of them are paid, and the
+ *  next session after that opens a new one. */
+export type Order = {
+  id: string;
+  openedAt: number;
+  /** 0 while unpaid work remains */
+  closedAt: number;
+  sessions: SavedSession[];
+};
+
+/** Numbered from 1024, the way the invoice side numbers its own. */
+export const FIRST_ORDER_NO = 1024;
+
+export const openOrder = (orders: Order[]) =>
+  orders.find((o) => !o.closedAt) ?? null;
+
+/** What the modal shows: the open order, else the newest closed one. */
+export const shownOrder = (orders: Order[]): Order | null =>
+  openOrder(orders) ??
+  orders.reduce<Order | null>(
+    (newest, o) => (!newest || o.closedAt >= newest.closedAt ? o : newest),
+    null
+  );
+
+/** File a finished session, minting an order if none is open. */
+export function fileSession(orders: Order[], session: SavedSession): Order[] {
+  const open = openOrder(orders);
+  if (open) {
+    return orders.map((o) =>
+      o === open ? { ...o, sessions: [...o.sessions, session] } : o
+    );
+  }
+  return [
+    ...orders,
+    {
+      id: `HW-${FIRST_ORDER_NO + orders.length}`,
+      openedAt: session.endedAt,
+      closedAt: 0,
+      sessions: [session],
+    },
+  ];
+}
+
+/** One-way, and it closes the order once nothing unpaid is left. */
+export function markSessionPaid(orders: Order[], id: string, at: number): Order[] {
+  return orders.map((o) => {
+    if (!o.sessions.some((s) => s.id === id && !s.paid)) return o;
+    const sessions = o.sessions.map((s) => (s.id === id ? { ...s, paid: true } : s));
+    return { ...o, sessions, closedAt: sessions.every((s) => s.paid) ? at : o.closedAt };
+  });
+}
+
+/** Time between starting and ending that was not worked: the pauses.
+ *  Derived, so nothing extra has to be stored. */
+export const pausedMs = (s: SavedSession) =>
+  Math.max(0, s.endedAt - s.startedAt - s.worked);
 
 export const toSession = (c: ClockState, p: Pricing, at: number): SavedSession => {
   const worked = workedMs(c, at);
@@ -133,6 +193,7 @@ export const toSession = (c: ClockState, p: Pricing, at: number): SavedSession =
     worked,
     units: billedUnits(worked, p.billingUnit),
     earned: earned(worked, p),
+    paid: false,
     ...p,
   };
 };
@@ -156,6 +217,16 @@ export function readout(ms: number) {
     ? `${hours}:${pad((total / 60) % 60)}:${pad(total % 60)}`
     : `${pad(total / 60)}:${pad(total % 60)}`;
 }
+
+const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+
+/** MM:SS in the language's own numerals, for the history rows. The dial
+ *  keeps Latin digits; a table of figures reads better in the numerals
+ *  the rest of its column uses. */
+export const durationClock = (ms: number, lang: "fa" | "en") => {
+  const text = readout(ms);
+  return lang === "fa" ? text.replace(/\d/g, (d) => FA_DIGITS[Number(d)]) : text;
+};
 
 /** 0 to 1 across the current hour: one full turn of the ring.
  *
