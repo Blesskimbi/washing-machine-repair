@@ -8,7 +8,7 @@ import { pausedMs, type PastInvoice } from "@/lib/history";
 import { durationClock } from "@/lib/serviceTimer";
 import InvoiceDetail from "@/components/InvoiceDetail";
 import { useJob } from "@/components/JobProvider";
-import { Back, Moon, Sun } from "@/components/icons";
+import { Back, Chevron, Moon, Sun } from "@/components/icons";
 import { useTheme } from "@/components/useTheme";
 
 type Tab = "unpaid" | "paid";
@@ -175,6 +175,10 @@ function InvoiceCard({
             <strong className="num">
               {amount(invoice.bill.total, invoice.currency, lang)}
             </strong>
+            {/* the card opens; without this nothing says so */}
+            <span className="th-caret">
+              <Chevron size={16} />
+            </span>
           </span>
         </div>
       </button>

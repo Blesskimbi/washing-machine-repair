@@ -65,6 +65,13 @@ export const serviceText = {
 
     earned: "مبلغ",
     worked: "مدت کارکرد",
+
+    /* the opened card: how the amount was reached */
+    breakdown: "محاسبهٔ این مبلغ",
+    unitPrice: "بهای هر واحد",
+    notCharged: "هنوز حساب نشده",
+    total: "جمع کل",
+
     toEnglish: "English",
     langLabel: "تغییر زبان به انگلیسی",
   },
@@ -130,6 +137,13 @@ export const serviceText = {
 
     earned: "Amount",
     worked: "Time worked",
+
+    /* the opened card: how the amount was reached */
+    breakdown: "How this was billed",
+    unitPrice: "Price per unit",
+    notCharged: "Not yet charged",
+    total: "Total",
+
     toEnglish: "فارسی",
     langLabel: "Switch language to Persian",
   },
