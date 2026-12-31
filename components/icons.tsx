@@ -156,3 +156,11 @@ export function Restart({ size = 18 }: Props) {
     </svg>
   );
 }
+
+export function Chevron({ size = 18 }: Props) {
+  return (
+    <svg {...base(size)}>
+      <path d="M6 9.5l6 6 6-6" />
+    </svg>
+  );
+}

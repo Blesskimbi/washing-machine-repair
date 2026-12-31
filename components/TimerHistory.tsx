@@ -3,9 +3,14 @@ import { useState } from "react";
 import { amount } from "@/lib/bill";
 import { dayDate, durationPhrase, timeOfDay } from "@/lib/billing";
 import type { ServiceLang, ServiceStrings } from "@/lib/serviceText";
-import { durationClock, type SavedSession } from "@/lib/serviceTimer";
+import {
+  UNIT_MS,
+  durationClock,
+  unitPrice,
+  type SavedSession,
+} from "@/lib/serviceTimer";
 import Sheet from "./Sheet";
-import { Close } from "./icons";
+import { Chevron, Close } from "./icons";
 
 type Props = {
   t: ServiceStrings;
@@ -28,6 +33,7 @@ const DASH = "—";
  *  always describe the list underneath them. */
 export default function TimerHistory({ t, lang, sessions, orderNo, onClose }: Props) {
   const [tab, setTab] = useState<Tab>("unpaid");
+  const [picked, setPicked] = useState<string | null>(null);
 
   const shown = [...sessions]
     .reverse()
@@ -94,7 +100,14 @@ export default function TimerHistory({ t, lang, sessions, orderNo, onClose }: Pr
         ) : (
           <ul className="th-list">
             {shown.map((s) => (
-              <SessionCard key={s.id} t={t} lang={lang} session={s} />
+              <SessionCard
+                key={s.id}
+                t={t}
+                lang={lang}
+                session={s}
+                open={s.id === picked}
+                onToggle={() => setPicked(s.id === picked ? null : s.id)}
+              />
             ))}
           </ul>
         )}
@@ -107,10 +120,14 @@ function SessionCard({
   t,
   lang,
   session,
+  open,
+  onToggle,
 }: {
   t: ServiceStrings;
   lang: ServiceLang;
   session: SavedSession;
+  open: boolean;
+  onToggle: () => void;
 }) {
   const at = (ms: number | undefined) => (ms ? timeOfDay(ms, lang) : DASH);
   const span = (ms: number | undefined) =>
@@ -118,39 +135,127 @@ function SessionCard({
 
   return (
     <li className="th-card">
-      {/* right column start/active, middle column end/paused, date top left */}
-      <div className="th-grid">
-        <div className="th-cell">
-          <span className="th-label">{t.startTime}</span>
-          <span className="num">{at(session.startedAt)}</span>
-        </div>
-        <div className="th-cell">
-          <span className="th-label">{t.endTime}</span>
-          <span className="num">{at(session.endedAt)}</span>
-        </div>
-        <div className="th-date num">
-          {session.endedAt ? dayDate(session.endedAt, lang) : DASH}
+      <button className="th-open" onClick={onToggle} aria-expanded={open}>
+        {/* right column start/active, middle column end/paused, date top left */}
+        <div className="th-grid">
+          <div className="th-cell">
+            <span className="th-label">{t.startTime}</span>
+            <span className="num">{at(session.startedAt)}</span>
+          </div>
+          <div className="th-cell">
+            <span className="th-label">{t.endTime}</span>
+            <span className="num">{at(session.endedAt)}</span>
+          </div>
+          <div className="th-date num">
+            {session.endedAt ? dayDate(session.endedAt, lang) : DASH}
+          </div>
+
+          <div className="th-cell">
+            <span className="th-label">{t.activeFor}</span>
+            <span className="num">{span(session.worked)}</span>
+          </div>
+          <div className="th-cell">
+            <span className="th-label">{t.pausedFor}</span>
+            <span className="num">{span(session.paused)}</span>
+          </div>
+          <div />
         </div>
 
-        <div className="th-cell">
-          <span className="th-label">{t.activeFor}</span>
-          <span className="num">{span(session.worked)}</span>
+        <div className="th-foot">
+          <span className="th-label">{t.cost}</span>
+          <span className="th-foot-end">
+            <strong className="num">
+              {session.earned === undefined
+                ? DASH
+                : amount(session.earned, session.currency, lang)}
+            </strong>
+            {/* the card opens; without this nothing says so */}
+            <span className="th-caret">
+              <Chevron size={16} />
+            </span>
+          </span>
         </div>
-        <div className="th-cell">
-          <span className="th-label">{t.pausedFor}</span>
-          <span className="num">{span(session.paused)}</span>
-        </div>
-        <div />
-      </div>
+      </button>
 
-      <div className="th-foot">
-        <span className="th-label">{t.cost}</span>
+      {open && (
+        <div className="th-detail">
+          <SessionBill t={t} lang={lang} session={session} />
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** How the session's amount was reached.
+ *
+ *  A session stores its totals and the pricing it billed at, but not the
+ *  stretches of work inside it, so this explains the money rather than the
+ *  clock: the rate as quoted, what one billing unit costs, how many units
+ *  completed, and the work left over that no unit has charged for yet.
+ *  Every figure comes from the session itself; anything a session saved by
+ *  an older build is missing shows a dash instead of a guess. */
+function SessionBill({
+  t,
+  lang,
+  session,
+}: {
+  t: ServiceStrings;
+  lang: ServiceLang;
+  session: SavedSession;
+}) {
+  const { rate, ratePer, billingUnit, currency, units, worked, earned } = session;
+  const num = (n: number) => n.toLocaleString(lang === "fa" ? "fa-IR" : "en-US");
+
+  // the price of one unit only means anything with the whole quote behind it
+  const priced = rate !== undefined && ratePer !== undefined && billingUnit !== undefined;
+
+  // work that has not completed a billing unit, so nothing has charged for it
+  const spare =
+    billingUnit !== undefined && units !== undefined && worked !== undefined
+      ? worked - units * UNIT_MS[billingUnit]
+      : 0;
+
+  return (
+    <section className="card detail">
+      <div className="eyebrow detail-head">{t.breakdown}</div>
+
+      <dl className="rows rows-tight">
+        <div className="rows-line">
+          <dt>{ratePer ? t.ratePer[ratePer] : t.earned}</dt>
+          <dd className="num">
+            {rate === undefined ? DASH : amount(rate, currency, lang)}
+          </dd>
+        </div>
+        <div className="rows-line">
+          <dt>{t.unitLabel}</dt>
+          <dd className="num">{billingUnit ? t.unitEvery[billingUnit] : DASH}</dd>
+        </div>
+        <div className="rows-line">
+          <dt>{t.unitPrice}</dt>
+          <dd className="num">
+            {priced
+              ? amount(unitPrice({ rate, ratePer, billingUnit, currency }), currency, lang)
+              : DASH}
+          </dd>
+        </div>
+        <div className="rows-line">
+          <dt>{billingUnit ? t.billed[billingUnit] : t.worked}</dt>
+          <dd className="num">{units === undefined ? DASH : num(units)}</dd>
+        </div>
+        {spare > 0 && (
+          <div className="rows-line">
+            <dt>{t.notCharged}</dt>
+            <dd className="num">{durationClock(spare, lang)}</dd>
+          </div>
+        )}
+      </dl>
+
+      <div className="receipt-total">
+        <span className="label">{t.total}</span>
         <strong className="num">
-          {session.earned === undefined
-            ? DASH
-            : amount(session.earned, session.currency, lang)}
+          {earned === undefined ? DASH : amount(earned, currency, lang)}
         </strong>
       </div>
-    </li>
+    </section>
   );
 }

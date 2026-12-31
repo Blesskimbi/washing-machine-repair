@@ -1805,27 +1805,36 @@ button.svc-demo:hover:not(:disabled) {
    on its own row. Every colour is a project token, so it reads in light
    as well as the dark the design was drawn in.
    --------------------------------------------------------------- */
-/* the design is a wide panel, not the app's usual narrow sheet */
-.scrim:has(.th) .sheet { max-width: 904px; }
+/* the design is a wide panel, not the app's usual narrow sheet.
+   It never grows past the viewport: the session list scrolls inside it while
+   the tabs, title and totals stay put. */
+.scrim:has(.th) .sheet {
+  max-width: 904px;
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+}
+
+.scrim:has(.th) .th { flex: 1; min-height: 0; }
 
 /* and the whole screen on a phone, where a bottom sheet would crop it */
 @media (max-width: 479px) {
   .scrim:has(.th) { align-items: stretch; padding: 0; }
 
   .scrim:has(.th) .sheet {
-    min-height: 100dvh;
+    height: 100dvh;
+    max-height: 100dvh;
     border-radius: 0;
-    display: flex;
-    flex-direction: column;
   }
-
-  .scrim:has(.th) .th { flex: 1; min-height: 0; }
 }
 
 .th { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 
 /* the toggle sits on the reading-start side, the close button opposite */
 .th-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* only the list shrinks, so the header and totals never get squeezed away */
+.th-bar, .th-head, .th-summary { flex: none; }
 
 button.th-close {
   min-height: 0;
@@ -1911,6 +1920,18 @@ button.th-close:hover:not(:disabled) {
   border-top: 1px solid var(--color-border-light);
   display: grid;
   gap: 8px;
+  /* wherever it scrolls, the bar itself is never drawn: the design has no
+     chrome down the side of the list */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.th-list::-webkit-scrollbar { width: 0; height: 0; }
+
+/* Only in the sheet is the list its own scroll area, because the panel is
+   capped at the viewport. On the history page the page scrolls instead, and
+   a scroll container there would swallow the wheel rather than pass it on. */
+.scrim .th-list {
   overflow-y: auto;
   overscroll-behavior: contain;
   min-height: 0;
@@ -1999,9 +2020,61 @@ button.th-open {
 button.th-open:hover:not(:disabled) { background: none; }
 button.th-open:active:not(:disabled) { transform: none; }
 
+/* the caret is the only thing saying the card opens, so it has to read as a
+   control: dim at rest, full strength under the pointer, and turned to point
+   up once the invoice below it is showing */
+.th-caret {
+  align-self: center;
+  display: inline-flex;
+  color: var(--color-text-dim);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+button.th-open:hover .th-caret { color: var(--color-text-primary); }
+button.th-open[aria-expanded="true"] .th-caret {
+  transform: rotate(180deg);
+  color: var(--color-text-primary);
+}
+
 .th-id { font-size: 12px; color: var(--color-text-dim); }
 
-.th-detail { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--color-border-light); }
+/* ---------------------------------------------------------------
+   The opened card. It reads as a statement rather than as a second card
+   stacked inside the first: evenly spaced label-and-figure rows, and a
+   total set apart by a rule and its weight rather than by the slab of
+   accent colour the documents use, which shouts inside a card that is
+   already recessed.
+   --------------------------------------------------------------- */
+.th-detail {
+  margin-top: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border-light);
+}
+
+/* an open card needs a little more room under the last figure */
+.th-card:has(.th-detail) { padding-bottom: 16px; }
+
+/* the heading leads the panel, so it carries no space above it there;
+   further down the panel it still needs to part one block from the next */
+.th-detail .detail-head { margin: 20px 0 12px; }
+.th-detail .card > .detail-head:first-child { margin-top: 0; }
+
+.th-detail .rows,
+.th-detail .rows-tight {
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+.th-detail .receipt-total {
+  padding: 14px 0 0;
+  border-top: 1px solid var(--color-border-light);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+}
+
+.th-detail .receipt-total .label { color: var(--color-text-dim); }
+.th-detail .receipt-total strong { font-size: 19px; }
 
 /* InvoiceDetail is a .card; inside a history card it is already framed,
    so it drops its own frame rather than nesting one card in another */
