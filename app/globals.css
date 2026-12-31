@@ -1964,7 +1964,34 @@ button.th-close:hover:not(:disabled) {
 
 .th-summary { padding: 2px 0; }
 
-.th-cell span:last-child { font-weight: 600; }
+/* a time is one word: it must never break between 03:18 and its AM */
+.th-cell span:last-child { font-weight: 600; white-space: nowrap; }
+
+/* A phone has no room to set a label beside its figure - three columns
+   across a card that narrow leaves each pair about 95px, and both halves
+   wrap. Stacking the pair gives each the full column, so the label keeps
+   one line and the time keeps another. */
+@media (max-width: 479px) {
+  .th-grid { gap: 14px 12px; }
+
+  .th-cell {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+
+  .th-cell span:first-child { white-space: nowrap; }
+
+  /* The two headline figures have the same trouble: laid out by content,
+     the wider one squeezes the other until both its label and its figure
+     wrap, so a duration comes apart into 1h over 15m. Half the row each,
+     and a figure is a single word. Two currencies may still take a line
+     apiece, which is the one case that genuinely needs two. */
+  .th-figures { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .th-figures strong { font-size: 22px; }
+  .th-figures strong:not(.meta) { white-space: nowrap; }
+  .th-figures .meta bdi { white-space: nowrap; }
+}
 
 .th-date { font-size: 12px; color: var(--color-text-dim); white-space: nowrap; }
 
