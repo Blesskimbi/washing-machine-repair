@@ -130,9 +130,14 @@ export const text = {
     perMinute: "هر دقیقه",
 
     // history
+    unpaidTab: "پرداخت‌نشده",
+    paidTab: "پرداخت‌شده",
+    summaryTitle: "خلاصه عملکرد",
+    emptyUnpaidInv: "صورت‌حساب پرداخت‌نشده‌ای نیست.",
+    emptyPaidInv: "هنوز صورت‌حسابی پرداخت نشده است.",
     history: "تاریخچه",
     historyTitle: "صورت‌حساب‌های پیشین",
-    historyLead: "کارهای پرداخت‌شده، با ساعت‌های کارکرد پشت هر مبلغ.",
+    historyLead: "کارهای انجام‌شده، با ساعت‌های کارکرد پشت هر مبلغ.",
     recent: "صورت‌حساب‌های اخیر",
     seeAll: "دیدن همه",
     backToTimer: "بازگشت به تایمر",
@@ -149,7 +154,7 @@ export const text = {
     cost: "هزینه",
     paidOn: "تاریخ پرداخت",
     demoInvoice: "نمونه",
-    emptyHistory: "هنوز صورت‌حسابی ثبت نشده است. با پرداخت یک کار، اولین صورت‌حساب ساخته می‌شود.",
+    emptyHistory: "هنوز صورت‌حسابی ثبت نشده است. با پایان یک کار، اولین صورت‌حساب ساخته می‌شود.",
 
 
     // invoice
@@ -347,9 +352,14 @@ export const text = {
     perMinute: "Every minute",
 
     // history
+    unpaidTab: "Unpaid",
+    paidTab: "Paid",
+    summaryTitle: "Summary",
+    emptyUnpaidInv: "No unpaid invoices.",
+    emptyPaidInv: "No invoices have been paid yet.",
     history: "History",
     historyTitle: "Previous invoices",
-    historyLead: "Jobs that have been paid for, with the hours behind each total.",
+    historyLead: "Finished jobs, with the hours behind each total.",
     recent: "Recent invoices",
     seeAll: "See all",
     backToTimer: "Back to the timer",
@@ -366,7 +376,7 @@ export const text = {
     cost: "Cost",
     paidOn: "Paid on",
     demoInvoice: "Sample",
-    emptyHistory: "No invoices yet. Paying for a job creates the first one.",
+    emptyHistory: "No invoices yet. Finishing a job creates the first one.",
 
 
     // invoice

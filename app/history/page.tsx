@@ -2,29 +2,40 @@
 import { useState } from "react";
 import Link from "next/link";
 import { amount } from "@/lib/bill";
-import { durationPhrase } from "@/lib/billing";
-import { text } from "@/lib/i18n";
-import { historyTotals } from "@/lib/history";
+import { dayDate, durationPhrase, timeOfDay } from "@/lib/billing";
+import { text, type Lang, type Strings } from "@/lib/i18n";
+import { pausedMs, type PastInvoice } from "@/lib/history";
+import { durationClock } from "@/lib/serviceTimer";
 import InvoiceDetail from "@/components/InvoiceDetail";
-import InvoiceRow from "@/components/InvoiceRow";
 import { useJob } from "@/components/JobProvider";
 import { Back, Moon, Sun } from "@/components/icons";
 import { useTheme } from "@/components/useTheme";
 
-/** Past invoices, newest first. One column on a phone - the list, then
- *  whichever invoice is open - and two side by side from 1024px up.
- *  The mini timer sits at the bottom of this page while work is live. */
+type Tab = "unpaid" | "paid";
+
+/** The washing machine's invoice history, laid out the way the timer's
+ *  history is: the paid filter above, a summary of the work, then a card
+ *  per invoice - start and end on one line, active and paused under it,
+ *  the date alongside and the cost at the foot.
+ *
+ *  An invoice is filed when the work finishes, so it sits under Unpaid
+ *  until the customer settles it. Opening a card still shows the full
+ *  invoice underneath, with its numbers and bill lines. */
 export default function HistoryPage() {
   const { job, history, loaded } = useJob();
   const { theme, toggle: toggleTheme } = useTheme();
   const t = text[job.lang];
 
-  const newest = [...history].reverse();
+  const [tab, setTab] = useState<Tab>("unpaid");
   const [picked, setPicked] = useState<string | null>(null);
-  const invoice = newest.find((i) => i.id === picked) ?? newest[0] ?? null;
 
-  const totals = historyTotals(history);
-  const n = (v: number) => v.toLocaleString(job.lang === "fa" ? "fa-IR" : "en-US");
+  const shown = [...history].reverse().filter((i) => i.paid === (tab === "paid"));
+  const open = shown.find((i) => i.id === picked) ?? null;
+
+  // the summary follows the tab, so the totals describe the list below
+  const totalActive = shown.reduce((sum, i) => sum + i.worked, 0);
+  const money = new Map<string, number>();
+  for (const i of shown) money.set(i.currency, (money.get(i.currency) ?? 0) + i.bill.total);
 
   return (
     <main className="stage stage-history">
@@ -44,50 +55,136 @@ export default function HistoryPage() {
         </div>
       </header>
 
-      <div className="head">
-        <h1 className="page-title">{t.historyTitle}</h1>
-        <p className="label">{t.historyLead}</p>
-      </div>
+      <div className="th th-page">
+        <div className="th-tabs" dir="ltr" role="group" aria-label={t.summaryTitle}>
+          <button
+            className={tab === "unpaid" ? "on" : ""}
+            aria-pressed={tab === "unpaid"}
+            onClick={() => setTab("unpaid")}
+          >
+            {t.unpaidTab}
+          </button>
+          <button
+            className={tab === "paid" ? "on" : ""}
+            aria-pressed={tab === "paid"}
+            onClick={() => setTab("paid")}
+          >
+            {t.paidTab}
+          </button>
+        </div>
 
-      {!loaded ? null : !history.length ? (
-        <p className="empty">{t.emptyHistory}</p>
-      ) : (
-        <div className="history-grid">
-          <section className="card panel-list">
-            {/* Stacked, not a row: with one money total per currency this
-                line can carry four facts and must not squeeze. */}
-            <div className="panel-head">
-              <div className="eyebrow">{t.recent}</div>
-              {/* Time and the count add up; money is listed once per
-                  currency, never summed across them. */}
-              <span className="label num meta">
-                <bdi>
-                  {n(totals.count)} {t.invoiceCount}
-                </bdi>
-                <bdi>{durationPhrase(totals.worked, job.lang)}</bdi>
-                {totals.money.map(({ currency, total }) => (
-                  <bdi key={currency}>{amount(total, currency, job.lang)}</bdi>
+        <header className="th-head">
+          <h1 className="th-title">{t.historyTitle}</h1>
+          <p className="th-sub">{t.historyLead}</p>
+        </header>
+
+        {!loaded ? null : !history.length ? (
+          <p className="empty">{t.emptyHistory}</p>
+        ) : (
+          <>
+            <section className="th-summary">
+              <h2 className="th-section">{t.summaryTitle}</h2>
+              <div className="th-figures">
+                <div>
+                  <span className="th-label">{t.totalActive}</span>
+                  <strong className="num">{durationPhrase(totalActive, job.lang)}</strong>
+                </div>
+                <div>
+                  <span className="th-label">{t.totalCost}</span>
+                  <strong className="num meta">
+                    {money.size
+                      ? [...money].map(([c, v]) => (
+                          <bdi key={c}>{amount(v, c as PastInvoice["currency"], job.lang)}</bdi>
+                        ))
+                      : amount(0, "IRR", job.lang)}
+                  </strong>
+                </div>
+              </div>
+            </section>
+
+            {!shown.length ? (
+              <p className="empty">{tab === "paid" ? t.emptyPaidInv : t.emptyUnpaidInv}</p>
+            ) : (
+              <ul className="th-list">
+                {shown.map((invoice) => (
+                  <InvoiceCard
+                    key={invoice.id}
+                    t={t}
+                    lang={job.lang}
+                    invoice={invoice}
+                    open={invoice.id === open?.id}
+                    onToggle={() => setPicked(invoice.id === picked ? null : invoice.id)}
+                  />
                 ))}
-              </span>
-            </div>
+              </ul>
+            )}
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
 
-            <ul className="invoice-list">
-              {newest.map((i) => (
-                <InvoiceRow
-                  key={i.id}
-                  t={t}
-                  lang={job.lang}
-                  invoice={i}
-                  selected={i.id === invoice?.id}
-                  onPick={() => setPicked(i.id)}
-                />
-              ))}
-            </ul>
-          </section>
+function InvoiceCard({
+  t,
+  lang,
+  invoice,
+  open,
+  onToggle,
+}: {
+  t: Strings;
+  lang: Lang;
+  invoice: PastInvoice;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const ended = invoice.segments.at(-1)?.endedAt || invoice.startedAt;
 
-          {invoice && <InvoiceDetail t={t} lang={job.lang} invoice={invoice} />}
+  return (
+    <li className="th-card">
+      <button className="th-open" onClick={onToggle} aria-expanded={open}>
+        <div className="th-grid">
+          <div className="th-cell">
+            <span className="th-label">{t.startTime}</span>
+            <span className="num">{timeOfDay(invoice.startedAt, lang)}</span>
+          </div>
+          <div className="th-cell">
+            <span className="th-label">{t.endTime}</span>
+            <span className="num">{timeOfDay(ended, lang)}</span>
+          </div>
+          <div className="th-date num">{dayDate(ended, lang)}</div>
+
+          <div className="th-cell">
+            <span className="th-label">{t.activeFor}</span>
+            <span className="num">{durationClock(invoice.worked, lang)}</span>
+          </div>
+          <div className="th-cell">
+            <span className="th-label">{t.pausedFor}</span>
+            <span className="num">{durationClock(pausedMs(invoice.segments), lang)}</span>
+          </div>
+          <div />
+        </div>
+
+        <div className="th-foot">
+          <span className="th-label">
+            {t.cost}
+            {invoice.demo && <span className="tag demo-tag">{t.demoInvoice}</span>}
+          </span>
+          <span className="th-foot-end">
+            <span className="num th-id">{invoice.id}</span>
+            <strong className="num">
+              {amount(invoice.bill.total, invoice.currency, lang)}
+            </strong>
+          </span>
+        </div>
+      </button>
+
+      {/* the full invoice, with its numbers and bill lines, on request */}
+      {open && (
+        <div className="th-detail">
+          <InvoiceDetail t={t} lang={lang} invoice={invoice} />
         </div>
       )}
-    </main>
+    </li>
   );
 }

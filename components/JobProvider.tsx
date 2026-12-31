@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useState } from "react";
 import { seedHistory } from "@/lib/demoHistory";
-import { archive, filedCount, type PastInvoice } from "@/lib/history";
+import { archive, filedCount, markInvoicePaid, type PastInvoice } from "@/lib/history";
 import { invoiceNumber, orderId, receiptNumber, transactionId } from "@/lib/invoice";
 import {
   accept,
@@ -22,10 +22,10 @@ import {
   type Terms,
 } from "@/lib/job";
 
-// Round 5 adds the invoice, receipt and transaction identifiers and the
-// dispute. A store saved by an older build is ignored rather than merged
-// into a state that makes no sense.
-const KEY = "hwJob.v5";
+// An invoice is filed when the work finishes rather than when it is paid,
+// so history can show unpaid work. A store saved by an older build is
+// ignored rather than merged into a state that makes no sense.
+const KEY = "hwJob.v6";
 
 type Store = { job: Job; history: PastInvoice[] };
 
@@ -51,6 +51,10 @@ export type JobApi = {
   bump: (ms: number) => void;
   toggleLang: () => void;
 };
+
+/** Which filed invoice belongs to this job: the one carrying its number. */
+const invoiceIdFor = (history: PastInvoice[], job: Job) =>
+  history.find((i) => i.invoiceNo === job.invoiceNo)?.id ?? "";
 
 const Ctx = createContext<JobApi | null>(null);
 
@@ -146,23 +150,34 @@ export default function JobProvider({ children }: { children: React.ReactNode })
       setJob((j) => resume(j, at));
     },
 
-    /** `at` is captured when the confirmation opens, so the amount the
-     *  customer was shown is the amount that gets billed. */
+    /** Finishing raises the bill, so the invoice is filed here, unpaid,
+     *  and sits in history until the customer settles it. `at` is captured
+     *  when the confirmation opens, so the amount the customer was shown
+     *  is the amount that gets billed. */
     finish: (at: number) =>
-      setStore((s) => ({
-        ...s,
-        job: finish(s.job, at, invoiceNumber(at, filedCount(s.history))),
-      })),
+      setStore((s) => {
+        const job = finish(s.job, at, invoiceNumber(at, filedCount(s.history)));
+        return { job, history: [...s.history, archive(job, s.history, at)] };
+      }),
 
-    /** Paying both closes the job on screen and files it in the history. */
+    /** Paying settles the invoice that finishing already filed, rather
+     *  than filing a second copy of the same job. */
     markPaid: (method: PayMethod) =>
       setStore((s) => {
         const at = Date.now();
         const paid = markPaid(s.job, method, at, {
-          receiptNo: receiptNumber(at, filedCount(s.history)),
+          receiptNo: receiptNumber(at, filedCount(s.history) - 1),
           transactionId: transactionId(),
         });
-        return { job: paid, history: [...s.history, archive(paid, s.history, at)] };
+        // the invoice was filed at finish; settle that one rather than
+        // filing a second copy of the same job
+        const history = markInvoicePaid(s.history, invoiceIdFor(s.history, paid), method, at)
+          .map((i) =>
+            i.invoiceNo === paid.invoiceNo
+              ? { ...i, receiptNo: paid.receiptNo, transactionId: paid.transactionId }
+              : i
+          );
+        return { job: paid, history };
       }),
 
     report: () => setJob((j) => ({ ...j, reported: true })),

@@ -7,6 +7,9 @@ import { startedAt, termsInForce, workedMs } from "./job";
  *  can never move an invoice that has already been handed over. */
 export type PastInvoice = {
   id: string;
+  /** Filed the moment the work is finished, so it sits here unpaid
+   *  until the customer settles it. That is what fills the Unpaid tab. */
+  paid: boolean;
   /** the numbers the invoice and receipt screens showed, kept so history
    *  and the documents the customer holds always agree */
   orderId: string;
@@ -39,26 +42,41 @@ export const filedCount = (history: PastInvoice[]) =>
 export const invoiceNo = (history: PastInvoice[]) =>
   FIRST_INVOICE_NO + filedCount(history);
 
-/** Close a paid job into an invoice. `at` is the moment of payment. */
+/** File a finished job as an unpaid invoice. `at` is the moment the work
+ *  finished - the bill is raised then, not when it is settled. */
 export function archive(job: Job, history: PastInvoice[], at: number): PastInvoice {
   const terms = termsInForce(job);
   const worked = workedMs(job, at);
 
   return {
     id: `HW-${invoiceNo(history)}`,
+    paid: false,
     orderId: job.orderId,
     invoiceNo: job.invoiceNo,
     receiptNo: job.receiptNo,
     transactionId: job.transactionId,
     startedAt: startedAt(job) || terms.acceptedAt || at,
-    paidAt: at,
+    paidAt: 0,
     segments: job.segments,
     worked,
     currency: terms.currency,
     bill: buildBill(terms, worked, job.parts),
-    method: job.method,
+    method: null,
   };
 }
+
+/** Settle a filed invoice. One-way: an invoice paid stays paid. */
+export const markInvoicePaid = (
+  history: PastInvoice[],
+  id: string,
+  method: PayMethod,
+  at: number
+): PastInvoice[] =>
+  history.map((i) => (i.id === id && !i.paid ? { ...i, paid: true, paidAt: at, method } : i));
+
+/** The invoice a job was filed as, found by the number it was given. */
+export const invoiceOf = (history: PastInvoice[], invoiceNo: string) =>
+  history.find((i) => i.invoiceNo === invoiceNo) ?? null;
 
 /** Worked and paused time for one stretch-to-stretch session. A gap
  *  between two segments is a pause; time after the last one is not. */

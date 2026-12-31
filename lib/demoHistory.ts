@@ -33,7 +33,8 @@ function sample(
   activeMin: number,
   pauseMin: number,
   currency: Currency = "IRR",
-  seq = 0
+  seq = 0,
+  paid = true
 ): PastInvoice {
   const terms = RATES[currency];
   const firstHalf = Math.floor(activeMin / 2);
@@ -48,17 +49,18 @@ function sample(
 
   return {
     id,
+    paid,
     orderId: `HY-${10_240 + seq}`,
     invoiceNo: `HW-1405-${String(236 + seq).padStart(5, "0")}`,
     receiptNo: `RC-1405-${String(236 + seq).padStart(5, "0")}`,
     transactionId: `${840_000_000 + seq * 1_111}`,
     startedAt: from,
-    paidAt: endedAt + 4 * MIN,
+    paidAt: paid ? endedAt + 4 * MIN : 0,
     segments,
     worked,
     currency: terms.currency,
     bill: buildBill(terms, worked, []),
-    method: "cash",
+    method: paid ? "cash" : null,
     demo: true,
   };
 }
@@ -66,5 +68,6 @@ function sample(
 export const seedHistory = (): PastInvoice[] => [
   sample("HW-1022", morningOf(9), 95, 12, "IRR", 1),
   sample("HW-1021", morningOf(6), 72, 5, "USD", 2),
-  sample("HW-1023", morningOf(4), 129, 9, "IRR", 3),
+  // one left unpaid, so both tabs have something to show on a first run
+  sample("HW-1023", morningOf(4), 129, 9, "IRR", 3, false),
 ];

@@ -115,24 +115,35 @@ export const end = (c: ClockState, at: number): ClockState => ({
    Saved sessions, for the history panel.
    --------------------------------------------------------------- */
 
+/** Everything the history card shows is stored, rather than worked out
+ *  again later: a session saved by an older build simply lacks a field,
+ *  and the card shows a dash for it. */
 export type SavedSession = {
   id: string;
   startedAt: number;
   endedAt: number;
+  /** time actually worked */
   worked: number;
+  /** time between starting and ending that was not worked */
+  paused: number;
   units: number;
   earned: number;
+  /** a new session is always unpaid */
+  paid: boolean;
 } & Pricing;
 
 export const toSession = (c: ClockState, p: Pricing, at: number): SavedSession => {
   const worked = workedMs(c, at);
+  const began = startedAt(c) || at;
   return {
     id: `${at}`,
-    startedAt: startedAt(c) || at,
+    startedAt: began,
     endedAt: at,
     worked,
+    paused: Math.max(0, at - began - worked),
     units: billedUnits(worked, p.billingUnit),
     earned: earned(worked, p),
+    paid: false,
     ...p,
   };
 };
@@ -156,6 +167,16 @@ export function readout(ms: number) {
     ? `${hours}:${pad((total / 60) % 60)}:${pad(total % 60)}`
     : `${pad(total / 60)}:${pad(total % 60)}`;
 }
+
+const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+
+/** MM:SS in the language's own numerals, for the history rows. The dial
+ *  keeps Latin digits; a table of figures reads better in the numerals
+ *  the rest of its column uses. */
+export const durationClock = (ms: number, lang: "fa" | "en") => {
+  const text = readout(ms);
+  return lang === "fa" ? text.replace(/\d/g, (d) => FA_DIGITS[Number(d)]) : text;
+};
 
 /** 0 to 1 across the current hour: one full turn of the ring.
  *

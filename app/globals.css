@@ -1795,3 +1795,219 @@ button.svc-demo:hover:not(:disabled) {
   background: var(--color-bg-surface);
   color: var(--color-text-primary);
 }
+
+/* ---------------------------------------------------------------
+   Timer history modal.
+
+   Laid out as the design has it - the paid filter above, the order it
+   belongs to, a summary, then a card per session with start and end on
+   one line, active and paused under it, the date alongside and the cost
+   on its own row. Every colour is a project token, so it reads in light
+   as well as the dark the design was drawn in.
+   --------------------------------------------------------------- */
+/* the design is a wide panel, not the app's usual narrow sheet */
+.scrim:has(.th) .sheet { max-width: 904px; }
+
+/* and the whole screen on a phone, where a bottom sheet would crop it */
+@media (max-width: 479px) {
+  .scrim:has(.th) { align-items: stretch; padding: 0; }
+
+  .scrim:has(.th) .sheet {
+    min-height: 100dvh;
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .scrim:has(.th) .th { flex: 1; min-height: 0; }
+}
+
+.th { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+
+/* the toggle sits on the reading-start side, the close button opposite */
+.th-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+button.th-close {
+  min-height: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text-dim);
+}
+
+button.th-close:hover:not(:disabled) {
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+}
+
+/* Unpaid on the left, Paid on the right, in both directions */
+.th-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--color-bg-surface);
+}
+
+.th-tabs button {
+  min-height: 0;
+  padding: 6px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.th-tabs button.on {
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+  box-shadow: 0 1px 2px var(--color-shadow);
+}
+
+.th-head { padding-bottom: 12px; border-bottom: 1px solid var(--color-border-light); }
+
+.th-title { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+
+.th-sub { margin-top: 3px; font-size: 11px; color: var(--color-text-dim); }
+
+.th-section {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.th-summary { padding: 4px 0 2px; }
+
+/* the two headline figures, side by side */
+.th-figures {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.th-figures > div { display: grid; gap: 2px; }
+
+.th-figures strong {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.th-label { font-size: 12px; color: var(--color-text-dim); }
+
+/* the sessions themselves */
+.th-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-light);
+  display: grid;
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+
+.th-card {
+  padding: 12px 16px;
+  border-radius: var(--radius-control);
+  /* the design's band is a point darker than the panel, not lighter:
+     recessed rather than raised */
+  background: var(--color-bg-secondary);
+}
+
+/* two label-and-value pairs, then the date */
+.th-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  /* the design sets the two rows well apart, not stacked tight */
+  gap: 17px 16px;
+  align-items: baseline;
+}
+
+.th-cell {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.th-summary { padding: 2px 0; }
+
+.th-cell span:last-child { font-weight: 600; }
+
+.th-date { font-size: 12px; color: var(--color-text-dim); white-space: nowrap; }
+
+.th-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px solid var(--color-border-light);
+}
+
+.th-foot-end { display: flex; align-items: baseline; gap: 12px; }
+.th-foot strong { font-size: 15px; font-weight: 700; }
+
+button.th-pay {
+  min-height: 0;
+  padding: 3px 10px;
+  border: 1px solid var(--color-border-color);
+  border-radius: 999px;
+  background: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+button.th-pay:hover:not(:disabled) {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}
+
+/* the same history layout, on the washing machine's own page */
+.th-page { max-width: 760px; margin: 0 auto; width: 100%; }
+
+.th-page .th-title { font-size: 22px; }
+
+/* the card is a control here: opening it reveals the full invoice */
+button.th-open {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: start;
+  font: inherit;
+  font-weight: 400;
+  color: inherit;
+}
+
+button.th-open:hover:not(:disabled) { background: none; }
+button.th-open:active:not(:disabled) { transform: none; }
+
+.th-id { font-size: 12px; color: var(--color-text-dim); }
+
+.th-detail { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--color-border-light); }
+
+/* InvoiceDetail is a .card; inside a history card it is already framed,
+   so it drops its own frame rather than nesting one card in another */
+.th-detail > .card {
+  border: 0;
+  box-shadow: none;
+  background: none;
+  padding: 0;
+}

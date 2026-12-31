@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
 import { amount } from "@/lib/bill";
-import { durationPhrase, dayDate } from "@/lib/billing";
 import { currencyFor, type Currency } from "@/lib/job";
 import { serviceText, type ServiceLang } from "@/lib/serviceText";
 import {
@@ -25,13 +24,13 @@ import {
 } from "@/lib/serviceTimer";
 import ConfirmSheet from "./ConfirmSheet";
 import ServiceDial from "./ServiceDial";
-import Sheet from "./Sheet";
+import TimerHistory from "./TimerHistory";
 import { History, Pause, Play, Restart, Stop } from "./icons";
 import { useTheme } from "./useTheme";
 
 // The stored shape gained the session's currency, so a store written by
 // the earlier build is ignored rather than read as if it had one.
-const KEY = "hwServiceTimer.v2";
+const KEY = "hwServiceTimer.v4";
 const LANG_KEY = "hwServiceLang";
 
 /** Each currency keeps its own figure. Nothing is ever converted between
@@ -43,6 +42,8 @@ export type Rates = Record<Currency, number>;
 const DEFAULT_RATES: Rates = { IRR: 500_000, USD: 20 };
 
 type Props = {
+  /** the order these sessions belong to, shown in the history */
+  orderNo?: string;
   rates?: Rates;
   ratePer?: Pricing["ratePer"];
   billingUnit?: Pricing["billingUnit"];
@@ -55,6 +56,7 @@ type Props = {
  *  The rate travels with the period it was quoted in, and that is kept
  *  apart from how often it is charged - see lib/serviceTimer.ts. */
 export default function ServiceClock({
+  orderNo = "HW-1024",
   rates = DEFAULT_RATES,
   ratePer = "hour",
   billingUnit = "minute",
@@ -90,9 +92,15 @@ export default function ServiceClock({
         const parsed = JSON.parse(saved) as {
           clock?: ClockState;
           sessions?: SavedSession[];
+          /** what the previous build wrote: sessions grouped under orders */
+          orders?: { sessions: SavedSession[] }[];
         };
         if (Array.isArray(parsed?.clock?.stretches)) setClock(parsed.clock);
+        // read either shape, so sessions saved before are not lost; any
+        // field they lack simply shows as a dash
         if (Array.isArray(parsed?.sessions)) setSessions(parsed.sessions);
+        else if (Array.isArray(parsed?.orders))
+          setSessions(parsed.orders.flatMap((o) => o.sessions ?? []));
       }
       const savedLang = localStorage.getItem(LANG_KEY);
       if (savedLang === "fa" || savedLang === "en") setLang(savedLang);
@@ -142,7 +150,7 @@ export default function ServiceClock({
 
   const doEnd = () => {
     const at = Date.now();
-    setSessions((s) => [...s, toSession(clock, pricing, at)]);
+    setSessions((list) => [...list, toSession(clock, pricing, at)]);
     setClock((c) => end(c, at));
     setAsk(null);
   };
@@ -240,38 +248,13 @@ export default function ServiceClock({
       </nav>
 
       {panel && (
-        <Sheet label={t.historyTitle} onClose={() => setPanel(false)}>
-          <div dir={t.dir}>
-            <h2>{t.historyTitle}</h2>
-
-            {!sessions.length ? (
-              <p className="empty">{t.historyEmpty}</p>
-            ) : (
-              <ul className="svc-sessions">
-                {[...sessions].reverse().map((s) => (
-                  <li key={s.id} className="svc-session">
-                    <div className="svc-session-row">
-                      <span className="num">{dayDate(s.endedAt, lang)}</span>
-                      <strong className="num">
-                        {amount(s.earned, s.currency, lang)}
-                      </strong>
-                    </div>
-                    <div className="svc-session-row svc-session-sub">
-                      <span>{t.worked}</span>
-                      <span className="num">{durationPhrase(s.worked, lang)}</span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            <div className="actions" style={{ marginTop: 16 }}>
-              <button className="ghost" data-autofocus onClick={() => setPanel(false)}>
-                {t.close}
-              </button>
-            </div>
-          </div>
-        </Sheet>
+        <TimerHistory
+          t={t}
+          lang={lang}
+          sessions={sessions}
+          orderNo={orderNo}
+          onClose={() => setPanel(false)}
+        />
       )}
 
       {ask === "restart" && (
