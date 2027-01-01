@@ -1916,7 +1916,10 @@ button.th-close:hover:not(:disabled) {
 .th-list {
   list-style: none;
   margin: 4px 0 0;
-  padding-top: 12px;
+  /* the browser's own 40px list indent outlived the project's margin-only
+     reset, and in an RTL panel it sat on the right - holding every card
+     short of the edge the headings and totals above it line up on */
+  padding: 12px 0 0;
   border-top: 1px solid var(--color-border-light);
   display: grid;
   gap: 8px;
@@ -1943,6 +1946,25 @@ button.th-close:hover:not(:disabled) {
   /* the design's band is a point darker than the panel, not lighter:
      recessed rather than raised */
   background: var(--color-bg-secondary);
+}
+
+/* In the sheet the session is drawn as the design has it: no fill of its
+   own - sampled off the design, the card reads the same colour as the
+   panel behind it - and a hairline round it instead, so a session is a
+   division of the panel rather than a block laid on top of it. */
+.scrim .th-card {
+  background: none;
+  border: 1px solid var(--color-border-light);
+}
+
+/* The design sets each label beside its own figure - measured off it, 27
+   to 33px apart - and lets the slack fall between the pairs rather than
+   inside them. Spreading a pair to its column's two ends instead drives
+   the end time up against the date in the outer column, which is what
+   made the date look misplaced. Phones stack the pair instead, so this
+   is for the wider layout only. */
+@media (min-width: 480px) {
+  .scrim .th-cell { justify-content: flex-start; gap: 28px; }
 }
 
 /* two label-and-value pairs, then the date */
