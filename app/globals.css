@@ -814,7 +814,31 @@ button:focus-visible, .field:has(input:focus-visible) {
 }
 
 .actions { display: grid; gap: 10px; }
-.actions .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* Both classes sit on the one element, so this was written as a descendant
+   by mistake and had never matched anywhere: every modal on the site was
+   stacking its buttons instead of setting them side by side. */
+.actions.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Cancel on the left, the confirming action on the right - the same
+   physical arrangement in both languages, as the rest of the site's
+   modals use. In RTL the first column is the right-hand one, so the two
+   are placed rather than left to follow the reading order. :dir() rather
+   than [dir], because the timer sets its own direction on its main from
+   the service language while <html> follows the job's, and the two are
+   independent - either can be rtl while the other is ltr, so only the
+   element's own direction can be trusted here. A pair that is two equal
+   choices rather than cancel-and-confirm - PaySheet's cash and card -
+   has no .ghost or .primary and keeps its reading order.
+
+   Note that Lightning CSS downlevels :dir() to a list of RTL languages,
+   so in the built stylesheet it reads off lang rather than dir. Both
+   surfaces set the two together, so it holds either way.
+
+   The row is named as well as the column: placing the second button in
+   the first column alone would send it to a second row, since grid's
+   auto-placement never steps backwards. */
+.actions.pair:dir(rtl) > .ghost { grid-column: 2; grid-row: 1; }
+.actions.pair:dir(rtl) > .primary { grid-column: 1; grid-row: 1; }
 
 /* sheets */
 .scrim {
