@@ -1898,10 +1898,15 @@ button.th-close:hover:not(:disabled) {
   font-weight: 600;
 }
 
+/* The selected tab is a cut-out rather than a raised chip: its fill is the
+   card colour, which in dark is exactly the panel behind the sheet, and
+   the track is the lighter surface around it. A drop shadow offset
+   downwards therefore darkened the track's sliver beneath the pill while
+   leaving the one above it clean, and a pill inset an even 3px on all
+   four sides read as sitting low. Nothing directional belongs on it. */
 .th-tabs button.on {
   background: var(--color-bg-card);
   color: var(--color-text-primary);
-  box-shadow: 0 1px 2px var(--color-shadow);
 }
 
 .th-head { padding-bottom: 12px; border-bottom: 1px solid var(--color-border-light); }
